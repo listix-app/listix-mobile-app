@@ -30,7 +30,7 @@ val inviteHost: String = (project.findProperty("dart-defines") as? String)
 
 android {
     namespace = "com.nmenag.listix"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
