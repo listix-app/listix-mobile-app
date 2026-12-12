@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-import '../../../core/config/app_environment.dart';
 import '../../../core/storage/app_database.dart';
 import 'ad_config.dart';
 
@@ -23,7 +22,7 @@ class InterstitialAdService {
   }) : _db = db ?? AppDatabase.instance,
        _adLauncher = adLauncher,
        _clock = clock,
-       _adsEnabled = adsEnabled ?? AppEnvironmentConfig.adsEnabled;
+       _adsEnabled = adsEnabled ?? AdConfig.adsEnabled;
 
   Future<bool> canShowToday() async {
     final lastShownStr = await _db.getSetting(lastShownKey);

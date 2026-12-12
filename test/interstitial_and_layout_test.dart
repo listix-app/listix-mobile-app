@@ -92,14 +92,54 @@ void main() {
       expect(AppEnvironment.preview.badgeLabel, 'PREVIEW');
     });
 
-    test('ads are temporarily disabled', () {
+    test('ads use test IDs outside prod and are disabled in tests', () {
       expect(AppEnvironmentConfig.rawName, isNotEmpty);
       expect(AppEnvironmentConfig.current, AppEnvironment.dev);
-      expect(AppEnvironmentConfig.adsEnabled, isFalse);
+      expect(AdConfig.current, same(AdConfig.testIds));
+      expect(AdConfig.isTestRun, isTrue);
+      expect(AdConfig.adsEnabled, isFalse);
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
       expect(container.read(adsEnabledProvider), isFalse);
+    });
+
+    test('AdConfig resolves IDs per environment', () {
+      expect(AdConfig.forEnvironment(AppEnvironment.dev), AdConfig.testIds);
+      expect(AdConfig.forEnvironment(AppEnvironment.preview), AdConfig.testIds);
+      expect(
+        AdConfig.forEnvironment(AppEnvironment.prod),
+        AdConfig.productionIds,
+      );
+      expect(AdConfig.testIds.isConfigured, isTrue);
+      expect(AdConfig.productionIds.isConfigured, isFalse);
+      expect(
+        const AdUnitIds(
+          appId: 'a',
+          bannerId: 'b',
+          interstitialId: ' ',
+        ).isConfigured,
+        isFalse,
+      );
+    });
+
+    test('AdConfig enables ads only for configured non-test runs', () {
+      expect(
+        AdConfig.isEnabledFor(AppEnvironment.dev, isTestRun: false),
+        isTrue,
+      );
+      expect(
+        AdConfig.isEnabledFor(AppEnvironment.preview, isTestRun: false),
+        isTrue,
+      );
+      expect(
+        AdConfig.isEnabledFor(AppEnvironment.prod, isTestRun: false),
+        isFalse,
+      );
+      expect(
+        AdConfig.isEnabledFor(AppEnvironment.dev, isTestRun: true),
+        isFalse,
+      );
     });
 
     test('interstitialAdServiceProvider mirrors the ads enabled flag', () {

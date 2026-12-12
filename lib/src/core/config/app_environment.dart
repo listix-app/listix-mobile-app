@@ -1,5 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 enum AppEnvironment { dev, preview, prod }
 
 abstract final class AppEnvironmentConfig {
@@ -16,14 +14,7 @@ abstract final class AppEnvironmentConfig {
         'preview' || 'staging' => AppEnvironment.preview,
         _ => AppEnvironment.dev,
       };
-
-  // static bool get adsEnabled => current != AppEnvironment.prod;
-  static bool get adsEnabled => false;
 }
-
-final adsEnabledProvider = Provider<bool>(
-  (ref) => AppEnvironmentConfig.adsEnabled,
-);
 
 extension AppEnvironmentLabel on AppEnvironment {
   String get appTitle => switch (this) {
