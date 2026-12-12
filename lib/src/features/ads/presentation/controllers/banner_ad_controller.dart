@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-import '../../../../core/config/app_environment.dart';
 import '../../data/ad_config.dart';
 
 enum BannerAdStatus { loading, loaded, failed, disabled }

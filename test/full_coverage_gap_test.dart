@@ -495,8 +495,7 @@ void main() {
 
   group('Coverage Gaps - AdConfig', () {
     test('AdConfig provides valid IDs', () {
-      expect(AdConfig.androidAppId, isNotEmpty);
-      expect(AdConfig.iosAppId, isNotEmpty);
+      expect(AdConfig.testIds.appId, isNotEmpty);
       expect(AdConfig.bannerId, isNotEmpty);
     });
   });

@@ -101,7 +101,17 @@ flutter run --flavor dev -d <device-id> --dart-define=API_BASE_URL=<backend-url>
   - `dev` (default for local development): `--flavor dev --dart-define=APP_ENV=dev` (debug suffix `.debug`, app name "Listix Dev")
   - `preview` (staging/testing): `--flavor preview --dart-define=APP_ENV=preview` (suffix `.preview`, app name "Listix Preview")
   - `prod` (production): `--flavor prod --dart-define=APP_ENV=prod` (app name "Listix")
-- `APP_ENV` (`dev` default, `preview`, `prod`) controls ads; add `--dart-define=APP_ENV=prod` along with `--flavor prod` to test production behavior.
+- `APP_ENV` (`dev` default, `preview`, `prod`) controls ads (AdMob):
+  - `dev` / `preview`: Google's official AdMob **test** app and ad unit IDs (mock ads, safe to click).
+  - `prod`: real AdMob IDs supplied at build time. Ads stay disabled in `prod` unless all three are set:
+    ```bash
+    flutter build appbundle --flavor prod --release \
+      --dart-define=APP_ENV=prod \
+      --dart-define=ADMOB_APP_ID=ca-app-pub-XXXX~YYYY \
+      --dart-define=ADMOB_BANNER_ID=ca-app-pub-XXXX/YYYY \
+      --dart-define=ADMOB_INTERSTITIAL_ID=ca-app-pub-XXXX/YYYY
+    ```
+    `ADMOB_APP_ID` is also injected into the Android manifest for the `prod` flavor (falls back to the test app ID when missing).
 - Hot reload: press `r` in the `flutter run` terminal; hot restart: `R`. Run on two devices against the same backend to try sharing and realtime sync.
 - Release builds: see `build-aab.sh`.
 - For a local backend: run it locally and use `--dart-define=API_BASE_URL=http://10.0.2.2:3000` (Android emulator) or `http://localhost:3000` (desktop). Plain `http://` is allowed in debug builds only.

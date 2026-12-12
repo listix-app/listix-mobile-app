@@ -19,14 +19,25 @@ val basePackageName: String = System.getenv("PACKAGE_NAME")
     ?: (project.findProperty("PACKAGE_NAME") as? String)?.takeIf { it.isNotBlank() }
     ?: "com.nmenag.listix"
 
-val inviteHost: String = (project.findProperty("dart-defines") as? String)
+val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as? String)
     ?.split(",")
+    ?.filter { it.isNotBlank() }
     ?.map { String(Base64.getDecoder().decode(it)) }
-    ?.firstOrNull { it.startsWith("API_BASE_URL=") }
-    ?.substringAfter("=")
+    ?.filter { it.contains("=") }
+    ?.associate { it.substringBefore("=") to it.substringAfter("=") }
+    ?: emptyMap()
+
+val inviteHost: String = dartDefines["API_BASE_URL"]
     ?.let { runCatching { URI(it).host }.getOrNull() }
     ?.takeIf { it.isNotBlank() }
     ?: "invalid.localhost"
+
+val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+
+val admobProdAppId: String = dartDefines["ADMOB_APP_ID"]
+    ?.takeIf { it.isNotBlank() }
+    ?: System.getenv("ADMOB_APP_ID")?.takeIf { it.isNotBlank() }
+    ?: admobTestAppId
 
 android {
     namespace = "com.nmenag.listix"
@@ -55,15 +66,18 @@ android {
             dimension = "default"
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appName"] = "Listix Dev"
+            manifestPlaceholders["admobAppId"] = admobTestAppId
         }
         create("preview") {
             dimension = "default"
             applicationIdSuffix = ".preview"
             manifestPlaceholders["appName"] = "Listix Preview"
+            manifestPlaceholders["admobAppId"] = admobTestAppId
         }
         create("prod") {
             dimension = "default"
             manifestPlaceholders["appName"] = "Listix"
+            manifestPlaceholders["admobAppId"] = admobProdAppId
         }
     }
 

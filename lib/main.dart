@@ -7,8 +7,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'src/app.dart';
 import 'src/core/config/api_config.dart';
-import 'src/core/config/app_environment.dart';
 import 'src/core/network/auth_session_service.dart';
+import 'src/features/ads/data/ad_config.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +21,7 @@ void main() {
     ),
   );
   runApp(const ProviderScope(child: ListixApp()));
-  if (AppEnvironmentConfig.adsEnabled) {
+  if (AdConfig.adsEnabled) {
     unawaited(
       MobileAds.instance.initialize().catchError((e) {
         debugPrint('[MobileAds] Initialization failed: $e');

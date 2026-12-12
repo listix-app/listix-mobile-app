@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:google_mobile_ads/src/ad_instance_manager.dart';
-import 'package:listix/src/core/config/app_environment.dart';
 import 'package:listix/src/features/ads/data/ad_config.dart';
 import 'package:listix/src/features/ads/presentation/controllers/banner_ad_controller.dart';
 import 'package:listix/src/features/ads/presentation/widgets/banner_ad_widget.dart';
@@ -33,9 +32,9 @@ void main() {
 
   group('AdConfig Tests', () {
     test('AdConfig provides valid official test IDs', () {
-      expect(AdConfig.androidAppId, 'ca-app-pub-3940256099942544~3347511713');
-      expect(AdConfig.iosAppId, 'ca-app-pub-3940256099942544~1458002511');
-      expect(AdConfig.bannerId, isNotEmpty);
+      expect(AdConfig.testIds.appId, 'ca-app-pub-3940256099942544~3347511713');
+      expect(AdConfig.bannerId, 'ca-app-pub-3940256099942544/6300978111');
+      expect(AdConfig.interstitialId, 'ca-app-pub-3940256099942544/1033173712');
     });
   });
 

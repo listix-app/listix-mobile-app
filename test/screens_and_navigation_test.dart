@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:listix/src/features/lists/domain/entities/list_type.dart';
 
 import 'package:go_router/go_router.dart';
-import 'package:listix/src/core/config/app_environment.dart';
+import 'package:listix/src/features/ads/data/ad_config.dart';
 import 'package:listix/src/features/ads/presentation/widgets/banner_ad_widget.dart';
 import 'package:listix/src/features/backup/presentation/screens/backup_screen.dart';
 import 'package:listix/src/features/collaboration/presentation/screens/join_invite_screen.dart';
