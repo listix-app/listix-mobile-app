@@ -168,7 +168,9 @@ class _QuickAddInputState extends State<QuickAddInput> {
             ],
             const SizedBox(width: 8),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
               width: 48,
               height: 48,
               decoration: BoxDecoration(

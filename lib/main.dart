@@ -9,6 +9,7 @@ import 'src/app.dart';
 import 'src/core/config/api_config.dart';
 import 'src/core/network/auth_session_service.dart';
 import 'src/features/ads/data/ad_config.dart';
+import 'src/features/ads/presentation/controllers/banner_ad_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,15 +21,24 @@ void main() {
       systemNavigationBarContrastEnforced: false,
     ),
   );
-  runApp(const ProviderScope(child: ListixApp()));
+  Future<void>? adsInitFuture;
   if (AdConfig.adsEnabled) {
-    unawaited(
-      MobileAds.instance.initialize().catchError((e) {
-        debugPrint('[MobileAds] Initialization failed: $e');
-        return InitializationStatus({});
-      }),
-    );
+    adsInitFuture = MobileAds.instance
+        .initialize()
+        .then<void>((_) {})
+        .catchError((e) {
+          debugPrint('[MobileAds] Initialization failed: $e');
+        });
   }
+  runApp(
+    ProviderScope(
+      overrides: [
+        if (adsInitFuture != null)
+          mobileAdsInitProvider.overrideWithValue(adsInitFuture),
+      ],
+      child: const ListixApp(),
+    ),
+  );
   if (ApiConfig.isConfigured) {
     unawaited(
       AuthSessionService.instance.initialize().catchError((e) {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../domain/entities/list_type.dart';
 import '../../domain/entities/todo_item.dart';
 import '../controllers/lists_controller.dart';
@@ -214,245 +215,262 @@ class _CreateEditListScreenState extends ConsumerState<CreateEditListScreen> {
           title: Text(title),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: tr.back,
             onPressed: _handleBack,
           ),
         ),
         body: SafeArea(
-          child: _isPickingType
-              ? _buildTypePickerStep(tr, headingColor, subheadingColor)
-              : LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24.0,
-                        vertical: 14.0,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight - 28.0).clamp(
-                            0.0,
-                            double.infinity,
-                          ),
+          child: ContentWidth(
+            child: _isPickingType
+                ? _buildTypePickerStep(tr, headingColor, subheadingColor)
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0,
+                          vertical: 14.0,
                         ),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    widget.isEditing
-                                        ? tr.editListHeading
-                                        : tr.createListHeading,
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: headingColor,
-                                      letterSpacing: -0.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    widget.isEditing
-                                        ? tr.editListSubheading
-                                        : tr.createListSubheading,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: subheadingColor,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  if (widget.isEditing &&
-                                      _selectedType != null) ...[
-                                    Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        for (final type in ListType.values)
-                                          ChoiceChip(
-                                            key: Key(
-                                              'edit_list_type_${type.name}',
-                                            ),
-                                            avatar: Icon(type.icon, size: 18),
-                                            label: Text(tr.listTypeName(type)),
-                                            selected: _selectedType == type,
-                                            onSelected: (_) => setState(
-                                              () => _selectedType = type,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 14),
-                                  ] else if (_selectedType != null) ...[
-                                    _SelectedTypeChip(
-                                      type: _selectedType!,
-                                      label: tr.listTypeName(_selectedType!),
-                                      changeLabel: tr.changeListType,
-                                      onChange: _handleBack,
-                                    ),
-                                    const SizedBox(height: 14),
-                                  ],
-                                  TextFormField(
-                                    controller: _nameController,
-                                    autofocus: true,
-                                    maxLength: 50,
-                                    textInputAction: TextInputAction.done,
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
-                                    onFieldSubmitted: (_) => _submit(),
-                                    decoration: InputDecoration(
-                                      labelText: tr.listNameLabel,
-                                      hintText: tr.listNameHint,
-                                      prefixIcon: const Icon(
-                                        Icons.edit_note_rounded,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: (constraints.maxHeight - 28.0).clamp(
+                              0.0,
+                              double.infinity,
+                            ),
+                          ),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      widget.isEditing
+                                          ? tr.editListHeading
+                                          : tr.createListHeading,
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        color: headingColor,
+                                        letterSpacing: -0.4,
                                       ),
                                     ),
-                                    validator: (val) {
-                                      if (val == null || val.trim().isEmpty) {
-                                        return tr.listNameValidation;
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                  if (templates.isNotEmpty) ...[
                                     const SizedBox(height: 6),
                                     Text(
-                                      tr.templatesHeading,
+                                      widget.isEditing
+                                          ? tr.editListSubheading
+                                          : tr.createListSubheading,
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 14,
+                                        color: subheadingColor,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    if (widget.isEditing &&
+                                        _selectedType != null) ...[
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: [
+                                          for (final type in ListType.values)
+                                            ChoiceChip(
+                                              key: Key(
+                                                'edit_list_type_${type.name}',
+                                              ),
+                                              avatar: Icon(type.icon, size: 18),
+                                              label: Text(
+                                                tr.listTypeName(type),
+                                              ),
+                                              selected: _selectedType == type,
+                                              onSelected: (_) => setState(
+                                                () => _selectedType = type,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 14),
+                                    ] else if (_selectedType != null) ...[
+                                      _SelectedTypeChip(
+                                        type: _selectedType!,
+                                        label: tr.listTypeName(_selectedType!),
+                                        changeLabel: tr.changeListType,
+                                        onChange: _handleBack,
+                                      ),
+                                      const SizedBox(height: 14),
+                                    ],
+                                    TextFormField(
+                                      controller: _nameController,
+                                      autofocus: true,
+                                      maxLength: 50,
+                                      textInputAction: TextInputAction.done,
+                                      textCapitalization:
+                                          TextCapitalization.sentences,
+                                      onFieldSubmitted: (_) => _submit(),
+                                      decoration: InputDecoration(
+                                        labelText: tr.listNameLabel,
+                                        hintText: tr.listNameHint,
+                                        prefixIcon: const Icon(
+                                          Icons.edit_note_rounded,
+                                        ),
+                                      ),
+                                      validator: (val) {
+                                        if (val == null || val.trim().isEmpty) {
+                                          return tr.listNameValidation;
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    if (templates.isNotEmpty) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        tr.templatesHeading,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: isDark
+                                              ? AppColors.textSecondaryDark
+                                              : AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 6,
+                                        children: [
+                                          for (final template in templates)
+                                            ChoiceChip(
+                                              key: Key(
+                                                'template_${template.id}',
+                                              ),
+                                              label: Text(
+                                                template.name(tr.isSpanish),
+                                              ),
+                                              selected:
+                                                  _selectedTemplate?.id ==
+                                                  template.id,
+                                              onSelected: (_) =>
+                                                  _selectTemplate(
+                                                    template,
+                                                    tr.isSpanish,
+                                                  ),
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      tr.pickColor,
+                                      style: TextStyle(
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w600,
                                         color: isDark
                                             ? AppColors.textSecondaryDark
                                             : AppColors.textSecondary,
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
+                                    const SizedBox(height: 8),
                                     Wrap(
-                                      spacing: 8,
-                                      runSpacing: 6,
-                                      children: [
-                                        for (final template in templates)
-                                          ChoiceChip(
-                                            key: Key('template_${template.id}'),
-                                            label: Text(
-                                              template.name(tr.isSpanish),
-                                            ),
-                                            selected:
-                                                _selectedTemplate?.id ==
-                                                template.id,
-                                            onSelected: (_) => _selectTemplate(
-                                              template,
-                                              tr.isSpanish,
-                                            ),
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                          ),
-                                      ],
+                                      spacing: 12,
+                                      runSpacing: 12,
+                                      children: AppColors.listColors
+                                          .asMap()
+                                          .entries
+                                          .map((entry) {
+                                            final colorIndex = entry.key + 1;
+                                            final color = entry.value;
+                                            final colorValue = color.toARGB32();
+                                            final isSelected =
+                                                _selectedColor == colorValue;
+                                            return Semantics(
+                                              label:
+                                                  '${tr.pickColor} $colorIndex',
+                                              selected: isSelected,
+                                              button: true,
+                                              child: InkWell(
+                                                key: Key(
+                                                  'color_picker_${colorValue.toRadixString(16)}',
+                                                ),
+                                                onTap: () {
+                                                  setState(() {
+                                                    _selectedColor = isSelected
+                                                        ? null
+                                                        : colorValue;
+                                                  });
+                                                },
+                                                borderRadius:
+                                                    BorderRadius.circular(22),
+                                                child: Container(
+                                                  width: 44,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: color,
+                                                    shape: BoxShape.circle,
+                                                    border: isSelected
+                                                        ? Border.all(
+                                                            color: isDark
+                                                                ? AppColors
+                                                                      .onPrimary
+                                                                : Colors
+                                                                      .black87,
+                                                            width: 3,
+                                                          )
+                                                        : null,
+                                                  ),
+                                                  child: isSelected
+                                                      ? const Icon(
+                                                          Icons.check_rounded,
+                                                          color: AppColors
+                                                              .onPrimary,
+                                                          size: 24,
+                                                        )
+                                                      : null,
+                                                ),
+                                              ),
+                                            );
+                                          })
+                                          .toList(),
                                     ),
                                   ],
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    tr.pickColor,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark
-                                          ? AppColors.textSecondaryDark
-                                          : AppColors.textSecondary,
+                                ),
+                                const SizedBox(height: 14),
+                                FilledButton(
+                                  onPressed: _isLoading ? null : _submit,
+                                  style: FilledButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 12,
-                                    runSpacing: 12,
-                                    children: AppColors.listColors.map((color) {
-                                      final colorValue = color.toARGB32();
-                                      final isSelected =
-                                          _selectedColor == colorValue;
-                                      return Semantics(
-                                        label:
-                                            '${tr.pickColor} #${colorValue.toRadixString(16).padLeft(8, '0').toUpperCase()}',
-                                        selected: isSelected,
-                                        button: true,
-                                        child: InkWell(
-                                          key: Key(
-                                            'color_picker_${colorValue.toRadixString(16)}',
+                                  child: _isLoading
+                                      ? const SizedBox(
+                                          height: 20,
+                                          width: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppColors.onPrimary,
                                           ),
-                                          onTap: () {
-                                            setState(() {
-                                              _selectedColor = isSelected
-                                                  ? null
-                                                  : colorValue;
-                                            });
-                                          },
-                                          borderRadius: BorderRadius.circular(
-                                            22,
-                                          ),
-                                          child: Container(
-                                            width: 44,
-                                            height: 44,
-                                            decoration: BoxDecoration(
-                                              color: color,
-                                              shape: BoxShape.circle,
-                                              border: isSelected
-                                                  ? Border.all(
-                                                      color: isDark
-                                                          ? AppColors.onPrimary
-                                                          : Colors.black87,
-                                                      width: 3,
-                                                    )
-                                                  : null,
-                                            ),
-                                            child: isSelected
-                                                ? const Icon(
-                                                    Icons.check_rounded,
-                                                    color: AppColors.onPrimary,
-                                                    size: 24,
-                                                  )
-                                                : null,
+                                        )
+                                      : Text(
+                                          actionButtonText,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 14),
-                              FilledButton(
-                                onPressed: _isLoading ? null : _submit,
-                                style: FilledButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
                                 ),
-                                child: _isLoading
-                                    ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.onPrimary,
-                                        ),
-                                      )
-                                    : Text(
-                                        actionButtonText,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
+          ),
         ),
       ),
     );

@@ -3143,6 +3143,7 @@ void main() {
         await tester.pump();
 
         final removeButtons = find.byTooltip('Quitar subtarea');
+        await tester.ensureVisible(removeButtons.last);
         await tester.tap(removeButtons.last);
         await tester.pump();
 
@@ -3478,6 +3479,18 @@ void main() {
           find.byKey(ValueKey('duplicate_card_${marketList.id}')),
         );
         await tester.pumpAndSettle();
+        await tester.tap(find.text('Cancelar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Super (2)'), findsNothing);
+
+        await tester.tap(
+          find.byKey(ValueKey('duplicate_card_${marketList.id}')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('confirm_duplicate_list_button')),
+        );
+        await tester.pumpAndSettle();
         expect(find.text('Super (2)'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('layout_toggle_button')));
@@ -3485,6 +3498,10 @@ void main() {
 
         await tester.tap(
           find.byKey(ValueKey('duplicate_grid_${tasksList.id}')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('confirm_duplicate_list_button')),
         );
         await tester.pumpAndSettle();
         expect(find.text('Pendientes (2)'), findsOneWidget);

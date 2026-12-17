@@ -36,15 +36,7 @@ class ListixApp extends ConsumerWidget {
         GlobalMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => AppLockWrapper(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1100),
-            child: child!,
-          ),
-        ),
-      ),
+      builder: (context, child) => AppLockWrapper(child: child!),
     );
   }
 }

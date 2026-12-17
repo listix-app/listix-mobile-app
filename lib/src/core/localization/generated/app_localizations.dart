@@ -2160,6 +2160,18 @@ abstract class AppLocalizations {
   /// **'Duplicate list'**
   String get duplicateListAction;
 
+  /// No description provided for @confirmDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate list?'**
+  String get confirmDuplicateTitle;
+
+  /// No description provided for @confirmDuplicateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a copy of \"{name}\" with all its items?'**
+  String confirmDuplicateMessage(String name);
+
   /// No description provided for @listDuplicated.
   ///
   /// In en, this message translates to:

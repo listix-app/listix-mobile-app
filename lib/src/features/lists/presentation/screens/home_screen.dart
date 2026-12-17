@@ -58,6 +58,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ShoppingList list,
     AppStrings tr,
   ) async {
+    final confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(tr.confirmDuplicateTitle),
+            content: Text(tr.confirmDuplicateMessage(list.name)),
+            actions: [
+              TextButton(
+                onPressed: () => ctx.pop(false),
+                child: Text(tr.cancel),
+              ),
+              FilledButton(
+                key: const Key('confirm_duplicate_list_button'),
+                onPressed: () => ctx.pop(true),
+                child: Text(tr.duplicateListAction),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+
+    if (!confirmed || !context.mounted) return;
+
     final copyName = '${list.name} (2)';
     final copy = await ref
         .read(listsControllerProvider.notifier)
@@ -624,15 +647,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     sliver: SliverToBoxAdapter(child: topSection),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 260,
-                            childAspectRatio: 0.95,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                          ),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 260,
+                        mainAxisExtent:
+                            (212 * MediaQuery.textScalerOf(context).scale(1.0))
+                                .clamp(212.0, 300.0),
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                      ),
                       delegate: SliverChildBuilderDelegate((context, index) {
                         final list = displayedLists[index];
                         return ListGridCard(
@@ -761,12 +785,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: const EdgeInsets.only(right: 20),
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.deleteBackground,
+                        color: context.destructiveContainerColor,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.delete_outline,
-                        color: AppColors.delete,
+                        color: context.destructiveColor,
                         size: 24,
                       ),
                     ),
@@ -847,11 +871,11 @@ class _EnvironmentBadge extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            fontSize: 10,
+          style: TextStyle(
+            fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,
-            color: AppColors.primary,
+            color: context.accentColor,
           ),
         ),
       ),

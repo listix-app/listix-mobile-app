@@ -55,7 +55,7 @@ class ListCard extends StatelessWidget {
         : AppColors.primary;
     final typeAccent = list.color != null
         ? Color(list.color!)
-        : list.type.accentColor;
+        : list.type.accentColorFor(Theme.of(context).brightness);
     final badgeBg = list.pendingCount == 0 && list.totalCount > 0
         ? listColor.withValues(alpha: 0.16)
         : (context.surfaceColor);
@@ -114,10 +114,10 @@ class ListCard extends StatelessWidget {
                         tooltip: tr.duplicateListAction,
                         onPressed: onDuplicate,
                         constraints: const BoxConstraints(
-                          minWidth: 40,
-                          minHeight: 40,
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(8),
                       ),
                     if (onArchive != null)
                       IconButton(
@@ -125,8 +125,8 @@ class ListCard extends StatelessWidget {
                         tooltip: tr.archiveListAction,
                         onPressed: onArchive,
                         constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
                         padding: const EdgeInsets.all(8),
                       ),
@@ -136,8 +136,8 @@ class ListCard extends StatelessWidget {
                         tooltip: tr.unarchiveListAction,
                         onPressed: onUnarchive,
                         constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
                         padding: const EdgeInsets.all(8),
                       ),
@@ -148,14 +148,14 @@ class ListCard extends StatelessWidget {
                               ? Icons.star_rounded
                               : Icons.star_outline_rounded,
                           color: list.isStarred
-                              ? AppColors.star
+                              ? context.starColor
                               : (context.mutedTextColor),
                         ),
                         tooltip: list.isStarred ? tr.unstarList : tr.starList,
                         onPressed: onToggleStar,
                         constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
                         padding: const EdgeInsets.all(8),
                       ),
@@ -299,16 +299,16 @@ class _CollaboratorAvatars extends StatelessWidget {
             widthFactor: 0.75,
             child: CircleAvatar(
               radius: 12,
-              backgroundColor: AppColors.onPrimary,
+              backgroundColor: context.cardSurface,
               child: CircleAvatar(
                 radius: 11,
-                backgroundColor: AppColors.primaryLight,
+                backgroundColor: context.primaryContainerColor,
                 child: Text(
                   visible[i].initials,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primaryDark,
+                    color: context.onPrimaryContainerColor,
                   ),
                 ),
               ),
@@ -319,16 +319,16 @@ class _CollaboratorAvatars extends StatelessWidget {
             widthFactor: 0.75,
             child: CircleAvatar(
               radius: 12,
-              backgroundColor: AppColors.onPrimary,
+              backgroundColor: context.cardSurface,
               child: CircleAvatar(
                 radius: 11,
-                backgroundColor: AppColors.borderLight,
+                backgroundColor: context.offlineContainerColor,
                 child: Text(
                   '+$remaining',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textSecondary,
+                    color: context.secondaryTextColor,
                   ),
                 ),
               ),

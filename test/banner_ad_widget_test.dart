@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -425,5 +427,49 @@ void main() {
       expect(container.read(detailBannerAdProvider), BannerAdStatus.disabled);
       expect(notifier.ad, isNull);
     });
+
+    testWidgets(
+      'BannerAdNotifier waits for mobileAdsInitProvider before loading',
+      (tester) async {
+        final initCompleter = Completer<void>();
+        final container = ProviderContainer(
+          overrides: [
+            adsEnabledProvider.overrideWithValue(true),
+            mobileAdsInitProvider.overrideWithValue(initCompleter.future),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(container.read(bannerAdProvider), BannerAdStatus.loading);
+        expect(container.read(bannerAdProvider.notifier).ad, isNull);
+
+        initCompleter.complete();
+        await tester.pump();
+
+        expect(container.read(bannerAdProvider.notifier).ad, isNotNull);
+      },
+    );
+
+    testWidgets(
+      'DetailBannerAdNotifier waits for mobileAdsInitProvider before loading',
+      (tester) async {
+        final initCompleter = Completer<void>();
+        final container = ProviderContainer(
+          overrides: [
+            adsEnabledProvider.overrideWithValue(true),
+            mobileAdsInitProvider.overrideWithValue(initCompleter.future),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(container.read(detailBannerAdProvider), BannerAdStatus.loading);
+        expect(container.read(detailBannerAdProvider.notifier).ad, isNull);
+
+        initCompleter.complete();
+        await tester.pump();
+
+        expect(container.read(detailBannerAdProvider.notifier).ad, isNotNull);
+      },
+    );
   });
 }

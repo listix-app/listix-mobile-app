@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors_context.dart';
 import '../../domain/sync_status.dart';
 import '../sync_controller.dart';
 
@@ -17,26 +18,26 @@ class SyncStatusBadge extends ConsumerWidget {
 
     final (bg, fg, icon, label) = switch (status) {
       SyncStatus.syncing => (
-        AppColors.primarySubtle,
-        AppColors.primary,
+        context.primaryContainerColor,
+        context.onPrimaryContainerColor,
         Icons.sync_rounded,
         tr.statusSyncing,
       ),
       SyncStatus.offline => (
-        AppColors.offlineSubtle,
-        AppColors.offline,
+        context.offlineContainerColor,
+        context.offlineColor,
         Icons.cloud_off_rounded,
         tr.statusOffline,
       ),
       SyncStatus.pendingChanges => (
-        AppColors.syncPendingSubtle,
-        AppColors.syncPending,
+        context.syncPendingContainerColor,
+        context.syncPendingColor,
         Icons.sync_problem_rounded,
         tr.statusPending,
       ),
       SyncStatus.synced => (
-        AppColors.syncDoneSubtle,
-        AppColors.syncDone,
+        context.syncDoneContainerColor,
+        context.syncDoneColor,
         Icons.cloud_done_rounded,
         tr.statusSynced,
       ),
@@ -54,10 +55,7 @@ class SyncStatusBadge extends ConsumerWidget {
               children: [
                 Text(
                   tr.syncStatusDescription,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 14, color: ctx.secondaryTextColor),
                 ),
                 const SizedBox(height: 16),
                 Container(

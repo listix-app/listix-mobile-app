@@ -394,6 +394,9 @@ class AppStrings {
   String get addSubtask => _l10n.addSubtask;
   String get removeSubtask => _l10n.removeSubtask;
   String get duplicateListAction => _l10n.duplicateListAction;
+  String get confirmDuplicateTitle => _l10n.confirmDuplicateTitle;
+  String confirmDuplicateMessage(String name) =>
+      _l10n.confirmDuplicateMessage(name);
   String get listDuplicated => _l10n.listDuplicated;
   String get templatesHeading => _l10n.templatesHeading;
   String get filterAllTypes => _l10n.filterAllTypes;

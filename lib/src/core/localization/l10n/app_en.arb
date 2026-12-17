@@ -573,6 +573,15 @@
   "addSubtask": "Add subtask",
   "removeSubtask": "Remove subtask",
   "duplicateListAction": "Duplicate list",
+  "confirmDuplicateTitle": "Duplicate list?",
+  "confirmDuplicateMessage": "Create a copy of \"{name}\" with all its items?",
+  "@confirmDuplicateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "listDuplicated": "List duplicated",
   "templatesHeading": "Quick templates (optional)",
   "filterAllTypes": "All",
