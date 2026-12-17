@@ -79,6 +79,8 @@ void main() {
       expect(lightCtx.roleAdminColor, AppColors.roleAdmin);
       expect(lightCtx.roleAdminContainerColor, AppColors.roleAdminSubtle);
       expect(lightCtx.roleMemberColor, AppColors.roleMember);
+      expect(lightCtx.coffeeColor, AppColors.coffee);
+      expect(lightCtx.indigoAccentColor, AppColors.accentIndigo);
 
       late BuildContext darkCtx;
       await tester.pumpWidget(
@@ -113,6 +115,8 @@ void main() {
       expect(darkCtx.roleAdminColor, AppColors.roleAdminDark);
       expect(darkCtx.roleAdminContainerColor, AppColors.roleAdminSubtleDark);
       expect(darkCtx.roleMemberColor, AppColors.roleMemberDark);
+      expect(darkCtx.coffeeColor, AppColors.coffeeDark);
+      expect(darkCtx.indigoAccentColor, AppColors.accentIndigoDark);
     });
 
     test('AppTheme generates light theme with required component styles', () {
@@ -135,7 +139,7 @@ void main() {
       final theme = AppTheme.darkTheme;
       expect(theme.useMaterial3, isTrue);
       expect(theme.brightness, Brightness.dark);
-      expect(theme.colorScheme.primary, AppColors.primary);
+      expect(theme.colorScheme.primary, AppColors.primaryOnDark);
       expect(theme.scaffoldBackgroundColor, AppColors.surfaceDark);
       expect(theme.cardTheme.elevation, 0);
       expect(

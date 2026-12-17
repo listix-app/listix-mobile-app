@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_controller.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_colors_context.dart';
 import '../../domain/sync_status.dart';
 import '../sync_controller.dart';
@@ -85,7 +84,7 @@ class SyncStatusBadge extends ConsumerWidget {
                   subtitle: Text(tr.simulateOfflineSubtitle),
                   value: syncController.isOffline,
                   contentPadding: EdgeInsets.zero,
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: ctx.accentColor,
                   onChanged: (val) {
                     syncController.toggleOfflineMode();
                     Navigator.of(ctx).pop();
@@ -111,38 +110,44 @@ class SyncStatusBadge extends ConsumerWidget {
         );
       },
       borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: fg.withValues(alpha: 0.25), width: 1),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (status == SyncStatus.syncing)
-              SizedBox(
-                width: 12,
-                height: 12,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(fg),
-                ),
-              )
-            else
-              Icon(icon, size: 13, color: fg),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: fg,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-                letterSpacing: -0.2,
-              ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Center(
+          widthFactor: 1.0,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: fg.withValues(alpha: 0.25), width: 1),
             ),
-          ],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (status == SyncStatus.syncing)
+                  SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(fg),
+                    ),
+                  )
+                else
+                  Icon(icon, size: 13, color: fg),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

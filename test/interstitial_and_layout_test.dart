@@ -829,6 +829,56 @@ void main() {
         expect(gridIndicator.valueColor?.value, const Color(0xFFEF4444));
       },
     );
+
+    testWidgets(
+      'does not overflow on narrow 360px phone grid cell with all actions',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final denseList = ShoppingList(
+          id: 'g_dense',
+          name: 'Supermercado mensual con nombre largo',
+          color: 0xFF2563EB,
+          isStarred: true,
+          items: [
+            TodoItem(
+              id: 'i1',
+              listId: 'g_dense',
+              title: 'Leche',
+              price: 12.5,
+              createdAt: DateTime.now(),
+            ),
+          ],
+          createdAt: DateTime.now(),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 158,
+                height: 232,
+                child: ListGridCard(
+                  list: denseList,
+                  strings: AppStrings(AppLanguage.es),
+                  onTap: () {},
+                  onToggleStar: () {},
+                  onDuplicate: () {},
+                  onArchive: () {},
+                  onDelete: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(ListGridCard), findsOneWidget);
+      },
+    );
   });
 
   group('HomeScreen Grid View and Layout Switcher Tests', () {

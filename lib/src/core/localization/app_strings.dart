@@ -405,4 +405,13 @@ class AppStrings {
   String get increaseQuantity => _l10n.increaseQuantity;
   String get statusPurchased => _l10n.statusPurchased;
   String get statusDiscarded => _l10n.statusDiscarded;
+  String get validatingInviteLink => _l10n.validatingInviteLink;
+  String get validatingInviteSubtitle => _l10n.validatingInviteSubtitle;
+  String get couldNotJoinList => _l10n.couldNotJoinList;
+  String get joinedSuccessfully => _l10n.joinedSuccessfully;
+  String joinedListSummary(int items, int members) =>
+      _l10n.joinedListSummary(items, members);
+  String get apiServiceUnavailable => _l10n.apiServiceUnavailable;
+  String get shareLinkHint => _l10n.shareLinkHint;
+  String get pendingSyncTooltip => _l10n.pendingSyncTooltip;
 }

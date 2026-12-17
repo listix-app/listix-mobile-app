@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/app_info_service.dart';
 import '../../domain/entities/backup_data.dart';
 import '../../domain/entities/backup_result.dart';
 import '../../domain/failures/backup_failure.dart';
@@ -11,20 +12,24 @@ import '../datasources/native_file_service.dart';
 class BackupRepositoryImpl implements BackupRepository {
   final BackupLocalDataSource _localDataSource;
   final NativeFileService _nativeFileService;
+  final AppInfoService _appInfoService;
 
   BackupRepositoryImpl({
     required BackupLocalDataSource localDataSource,
     required NativeFileService nativeFileService,
+    AppInfoService? appInfoService,
   }) : _localDataSource = localDataSource,
-       _nativeFileService = nativeFileService;
+       _nativeFileService = nativeFileService,
+       _appInfoService = appInfoService ?? AppInfoService();
 
   @override
   Future<BackupData> createBackupData() async {
     final lists = await _localDataSource.fetchAllLists();
+    final appVersion = await _appInfoService.getAppVersion();
     return BackupData(
       version: BackupData.currentSchemaVersion,
       exportedAt: DateTime.now(),
-      appVersion: '1.0.0',
+      appVersion: appVersion.version,
       lists: lists,
     );
   }

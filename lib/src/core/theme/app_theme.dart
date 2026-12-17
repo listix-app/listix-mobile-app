@@ -118,8 +118,15 @@ abstract final class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.cardLight,
         showDragHandle: true,
+        constraints: BoxConstraints(maxWidth: 640),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -188,8 +195,8 @@ abstract final class AppTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: Brightness.dark,
-        primary: AppColors.primary,
-        onPrimary: AppColors.onPrimary,
+        primary: AppColors.primaryOnDark,
+        onPrimary: AppColors.surfaceDark,
         primaryContainer: AppColors.primarySubtleDark,
         onPrimaryContainer: AppColors.primaryLight,
         surface: AppColors.surfaceDark,
@@ -197,6 +204,7 @@ abstract final class AppTheme {
         outline: AppColors.borderDark,
         outlineVariant: AppColors.borderDark,
         error: AppColors.deleteDark,
+        onError: AppColors.surfaceDark,
       ),
       scaffoldBackgroundColor: AppColors.surfaceDark,
       appBarTheme: const AppBarTheme(
@@ -225,8 +233,15 @@ abstract final class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.cardDark,
         showDragHandle: true,
+        constraints: BoxConstraints(maxWidth: 640),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(

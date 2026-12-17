@@ -2219,6 +2219,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discarded'**
   String get statusDiscarded;
+
+  /// No description provided for @validatingInviteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Validating invitation link...'**
+  String get validatingInviteLink;
+
+  /// No description provided for @validatingInviteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment while we sync the list.'**
+  String get validatingInviteSubtitle;
+
+  /// No description provided for @couldNotJoinList.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join the list'**
+  String get couldNotJoinList;
+
+  /// No description provided for @joinedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined successfully!'**
+  String get joinedSuccessfully;
+
+  /// No description provided for @joinedListSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} items • {members} active members'**
+  String joinedListSummary(int items, int members);
+
+  /// No description provided for @apiServiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The API service is unavailable.'**
+  String get apiServiceUnavailable;
+
+  /// No description provided for @shareLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this link so others can view and edit the list in real time.'**
+  String get shareLinkHint;
+
+  /// No description provided for @pendingSyncTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sync'**
+  String get pendingSyncTooltip;
 }
 
 class _AppLocalizationsDelegate

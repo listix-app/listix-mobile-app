@@ -190,7 +190,13 @@ class CollaboratorTile extends StatelessWidget {
                     ),
                   ),
                 ],
-                child: _buildRoleBadge(context),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Center(child: _buildRoleBadge(context)),
+                ),
               )
             else
               _buildRoleBadge(context),

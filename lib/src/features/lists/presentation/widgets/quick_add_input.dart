@@ -87,9 +87,7 @@ class _QuickAddInputState extends State<QuickAddInput> {
     final bottomInset = mediaQuery.viewInsets.bottom;
     final systemBottomPadding = bottomInset > 0
         ? 0.0
-        : (mediaQuery.padding.bottom > 0
-              ? mediaQuery.padding.bottom
-              : mediaQuery.viewPadding.bottom);
+        : mediaQuery.padding.bottom;
 
     return Container(
       padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + systemBottomPadding),
@@ -123,9 +121,9 @@ class _QuickAddInputState extends State<QuickAddInput> {
                   hintText: widget.hintText ?? 'Agregar item',
                   counterText: '',
                   isDense: true,
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.add,
-                    color: AppColors.primary,
+                    color: context.accentColor,
                     size: 20,
                   ),
                   prefixIconConstraints: const BoxConstraints(minWidth: 38),
@@ -145,8 +143,8 @@ class _QuickAddInputState extends State<QuickAddInput> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: context.accentColor,
                       width: 1.2,
                     ),
                   ),

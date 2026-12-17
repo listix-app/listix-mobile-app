@@ -73,10 +73,9 @@ class ListGridCard extends StatelessWidget {
           onLongPress: onDelete,
           borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.all(14.0),
+            padding: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -126,175 +125,172 @@ class ListGridCard extends StatelessWidget {
                               : Icons.star_outline_rounded,
                           size: 20,
                           color: list.isStarred
-                              ? AppColors.star
+                              ? context.starColor
                               : (context.mutedTextColor),
                         ),
                         tooltip: list.isStarred ? tr.unstarList : tr.starList,
                         onPressed: onToggleStar,
                         constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
+                          minWidth: 40,
+                          minHeight: 40,
                         ),
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(6),
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        children: [
+                          if (list.color != null) ...[
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: Color(list.color!),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Expanded(
+                            child: Text(
+                              list.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                                color: textTitleColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (secondarySummary != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          secondarySummary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: listColor,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        if (list.color != null) ...[
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: Color(list.color!),
-                              shape: BoxShape.circle,
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: list.completionProgress,
+                              backgroundColor: context.surfaceColor,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                listColor,
+                              ),
+                              minHeight: 5,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                        ],
-                        Expanded(
-                          child: Text(
-                            list.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                              color: textTitleColor,
-                            ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${list.completedCount}/${list.totalCount}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: textSubColor,
                           ),
                         ),
                       ],
                     ),
-                    if (secondarySummary != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        secondarySummary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: listColor,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: list.completionProgress,
-                        backgroundColor: context.surfaceColor,
-                        valueColor: AlwaysStoppedAnimation<Color>(listColor),
-                        minHeight: 5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Flexible(
-                          child: Text(
-                            '${list.completedCount}/${list.totalCount}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: textSubColor,
+                        if (onDuplicate != null)
+                          IconButton(
+                            key: ValueKey('duplicate_grid_${list.id}'),
+                            icon: const Icon(Icons.copy_all_rounded, size: 18),
+                            tooltip: tr.duplicateListAction,
+                            onPressed: onDuplicate,
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (onDuplicate != null)
-                              IconButton(
-                                key: ValueKey('duplicate_grid_${list.id}'),
-                                icon: const Icon(
-                                  Icons.copy_all_rounded,
-                                  size: 18,
-                                ),
-                                tooltip: tr.duplicateListAction,
-                                onPressed: onDuplicate,
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
-                                padding: const EdgeInsets.all(6),
-                                style: IconButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                            if (onArchive != null)
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.archive_outlined,
-                                  size: 18,
-                                ),
-                                tooltip: tr.archiveListAction,
-                                onPressed: onArchive,
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
-                                padding: const EdgeInsets.all(6),
-                                style: IconButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                            if (onUnarchive != null)
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.unarchive_outlined,
-                                  size: 18,
-                                ),
-                                tooltip: tr.unarchiveListAction,
-                                onPressed: onUnarchive,
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
-                                padding: const EdgeInsets.all(6),
-                                style: IconButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                            if (onDelete != null)
-                              IconButton(
-                                icon: Icon(
-                                  Icons.delete_outline_rounded,
-                                  size: 18,
-                                  color: context.destructiveColor,
-                                ),
-                                tooltip: tr.delete,
-                                onPressed: onDelete,
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
-                                padding: const EdgeInsets.all(6),
-                                style: IconButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                          ],
-                        ),
+                        if (onArchive != null)
+                          IconButton(
+                            icon: const Icon(Icons.archive_outlined, size: 18),
+                            tooltip: tr.archiveListAction,
+                            onPressed: onArchive,
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
+                        if (onUnarchive != null)
+                          IconButton(
+                            icon: const Icon(
+                              Icons.unarchive_outlined,
+                              size: 18,
+                            ),
+                            tooltip: tr.unarchiveListAction,
+                            onPressed: onUnarchive,
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
+                        if (onDelete != null)
+                          IconButton(
+                            icon: Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                              color: context.destructiveColor,
+                            ),
+                            tooltip: tr.delete,
+                            onPressed: onDelete,
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
                       ],
                     ),
                   ],

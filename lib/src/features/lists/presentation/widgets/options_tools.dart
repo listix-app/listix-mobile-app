@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/locale_controller.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_colors_context.dart';
 import '../../domain/entities/list_type.dart';
 import '../../domain/entities/shopping_list.dart';
@@ -22,6 +21,8 @@ Future<void> showCompareSheet(BuildContext context, String listId) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 640),
     backgroundColor: context.cardSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -143,21 +144,22 @@ class CompareOptionsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = ref.watch(stringsProvider);
     final list = ref.watch(shoppingListProvider(listId));
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final headingColor = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
+    final headingColor = context.primaryTextColor;
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(ListType.options.icon, size: 20, color: AppColors.primary),
+                Icon(
+                  ListType.options.icon,
+                  size: 20,
+                  color: context.accentColor,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -237,12 +239,12 @@ class _CompareTable extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (item.isFavorite)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 4),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
                         child: Icon(
                           Icons.star_rounded,
                           size: 16,
-                          color: AppColors.star,
+                          color: context.starColor,
                         ),
                       ),
                     Text(item.title),
@@ -276,7 +278,7 @@ class _CompareTable extends ConsumerWidget {
                     item.isChosen
                         ? Icons.check_circle_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color: item.isChosen ? AppColors.primary : null,
+                    color: item.isChosen ? context.accentColor : null,
                   ),
                   onPressed: () => ref
                       .read(listsControllerProvider.notifier)

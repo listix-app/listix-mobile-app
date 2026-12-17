@@ -590,5 +590,23 @@
   "increaseQuantity": "Increase quantity",
   "statusPending": "Pending",
   "statusPurchased": "Purchased",
-  "statusDiscarded": "Discarded"
+  "statusDiscarded": "Discarded",
+  "validatingInviteLink": "Validating invitation link...",
+  "validatingInviteSubtitle": "Please wait a moment while we sync the list.",
+  "couldNotJoinList": "Could not join the list",
+  "joinedSuccessfully": "You joined successfully!",
+  "joinedListSummary": "{items} items • {members} active members",
+  "@joinedListSummary": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "apiServiceUnavailable": "The API service is unavailable.",
+  "shareLinkHint": "Share this link so others can view and edit the list in real time.",
+  "pendingSyncTooltip": "Pending sync"
 }

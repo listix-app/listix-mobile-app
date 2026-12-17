@@ -6,12 +6,14 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.pm.PackageInfoCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private val channelName = "com.nmenag.listix/native_file_system"
+    private val appInfoChannelName = "com.nmenag.listix/app_info"
     private var pendingResult: MethodChannel.Result? = null
     private var pendingSaveContent: String? = null
 
@@ -71,6 +73,26 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "isAndroid" -> {
                     result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInfoChannelName).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getAppVersion" -> {
+                    try {
+                        val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                        val versionName = packageInfo.versionName ?: "1.0.3"
+                        val buildNumber = PackageInfoCompat.getLongVersionCode(packageInfo).toString()
+                        result.success(
+                            mapOf(
+                                "version" to versionName,
+                                "buildNumber" to buildNumber
+                            )
+                        )
+                    } catch (e: Exception) {
+                        result.error("APP_INFO_ERROR", e.message, null)
+                    }
                 }
                 else -> result.notImplemented()
             }

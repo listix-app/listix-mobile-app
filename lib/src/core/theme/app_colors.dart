@@ -44,7 +44,9 @@ abstract final class AppColors {
   static const Color star = Color(0xFFB45309);
   static const Color starDark = Color(0xFFFBBF24);
   static const Color coffee = Color(0xFFC2410C);
+  static const Color coffeeDark = Color(0xFFFB923C);
   static const Color accentIndigo = Color(0xFF4F46E5);
+  static const Color accentIndigoDark = Color(0xFF818CF8);
   static const Color roleAdmin = Color(0xFF7E22CE);
   static const Color roleAdminDark = Color(0xFFD8B4FE);
   static const Color roleAdminSubtle = Color(0xFFF3E8FF);

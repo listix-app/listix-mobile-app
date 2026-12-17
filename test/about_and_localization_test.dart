@@ -128,6 +128,23 @@ void main() {
       expect(en.deleteArchivedListsTitle, isNotEmpty);
       expect(es.deleteArchivedListsMessage(3), contains('3'));
       expect(en.deleteArchivedListsMessage(3), contains('3'));
+
+      expect(es.validatingInviteLink, isNotEmpty);
+      expect(en.validatingInviteLink, isNotEmpty);
+      expect(es.validatingInviteSubtitle, isNotEmpty);
+      expect(en.validatingInviteSubtitle, isNotEmpty);
+      expect(es.couldNotJoinList, isNotEmpty);
+      expect(en.couldNotJoinList, isNotEmpty);
+      expect(es.joinedSuccessfully, isNotEmpty);
+      expect(en.joinedSuccessfully, isNotEmpty);
+      expect(es.joinedListSummary(4, 2), contains('4'));
+      expect(en.joinedListSummary(4, 2), contains('2'));
+      expect(es.apiServiceUnavailable, isNotEmpty);
+      expect(en.apiServiceUnavailable, isNotEmpty);
+      expect(es.shareLinkHint, isNotEmpty);
+      expect(en.shareLinkHint, isNotEmpty);
+      expect(es.pendingSyncTooltip, isNotEmpty);
+      expect(en.pendingSyncTooltip, isNotEmpty);
       expect(es.archivedListsDeleted(2), contains('2'));
       expect(en.archivedListsDeleted(2), contains('2'));
       expect(es.deleteCompletedItems, isNotEmpty);
@@ -206,17 +223,17 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          const ProviderScope(
+          ProviderScope(
             child: MaterialApp(
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: AboutScreen(),
+              home: AboutScreen(key: UniqueKey()),
             ),
           ),
         );
 
         expect(find.text('Listix'), findsOneWidget);
-        expect(find.textContaining('1.0.0'), findsOneWidget);
+        expect(find.textContaining('1.0.3'), findsOneWidget);
 
         expect(find.text('Offline-First'), findsOneWidget);
         expect(find.text('Política de Privacidad'), findsOneWidget);
@@ -231,6 +248,32 @@ void main() {
         expect(find.text('Privacy Policy'), findsOneWidget);
         expect(find.text('Terms of Service'), findsOneWidget);
         expect(find.text('About Listix'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'AboutScreen theme selector adapts cleanly on 360px narrow screens',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: AboutScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final sistemaText = tester.widget<Text>(find.text('Sistema'));
+        expect(sistemaText.maxLines, 1);
+        expect(sistemaText.softWrap, isFalse);
+        expect(tester.takeException(), isNull);
       },
     );
 

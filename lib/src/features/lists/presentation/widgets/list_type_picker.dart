@@ -53,7 +53,7 @@ class _ListTypeCard extends StatelessWidget {
     final bodyColor = isDark
         ? AppColors.textSecondaryDark
         : AppColors.textSecondary;
-    final accent = type.accentColor;
+    final accent = type.accentColorFor(Theme.of(context).brightness);
 
     return Card(
       elevation: 0,

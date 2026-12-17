@@ -569,5 +569,23 @@
   "increaseQuantity": "Aumentar cantidad",
   "statusPending": "Pendiente",
   "statusPurchased": "Comprado",
-  "statusDiscarded": "Descartado"
+  "statusDiscarded": "Descartado",
+  "validatingInviteLink": "Validando enlace de invitación...",
+  "validatingInviteSubtitle": "Por favor espera un momento mientras sincronizamos la lista.",
+  "couldNotJoinList": "No se pudo unir a la lista",
+  "joinedSuccessfully": "¡Te has unido con éxito!",
+  "joinedListSummary": "{items} items • {members} miembros activos",
+  "@joinedListSummary": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "apiServiceUnavailable": "El servicio de API no está disponible.",
+  "shareLinkHint": "Comparte este enlace para que otros puedan ver y editar la lista en tiempo real.",
+  "pendingSyncTooltip": "Pendiente de sincronizar"
 }
