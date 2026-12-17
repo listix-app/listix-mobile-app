@@ -171,6 +171,8 @@ void main() {
         expect(tr.addSubtask, isNotEmpty);
         expect(tr.removeSubtask, isNotEmpty);
         expect(tr.duplicateListAction, isNotEmpty);
+        expect(tr.confirmDuplicateTitle, isNotEmpty);
+        expect(tr.confirmDuplicateMessage('Super'), contains('Super'));
         expect(tr.listDuplicated, isNotEmpty);
         expect(tr.templatesHeading, isNotEmpty);
         expect(tr.filterAllTypes, isNotEmpty);

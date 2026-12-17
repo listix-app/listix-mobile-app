@@ -55,7 +55,7 @@ class ListGridCard extends StatelessWidget {
 
     final listColor = list.color != null
         ? Color(list.color!)
-        : list.type.accentColor;
+        : list.type.accentColorFor(Theme.of(context).brightness);
     final secondarySummary = tr.listCardSecondarySummary(list);
 
     return Card(
@@ -132,8 +132,8 @@ class ListGridCard extends StatelessWidget {
                         tooltip: list.isStarred ? tr.unstarList : tr.starList,
                         onPressed: onToggleStar,
                         constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
                         padding: const EdgeInsets.all(8),
                       ),
@@ -203,14 +203,19 @@ class ListGridCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '${list.completedCount}/${list.totalCount}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: textSubColor,
+                        Flexible(
+                          child: Text(
+                            '${list.completedCount}/${list.totalCount}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: textSubColor,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 4),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -223,8 +228,15 @@ class ListGridCard extends StatelessWidget {
                                 ),
                                 tooltip: tr.duplicateListAction,
                                 onPressed: onDuplicate,
-                                constraints: const BoxConstraints(),
-                                padding: const EdgeInsets.only(right: 6),
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                padding: const EdgeInsets.all(6),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
                               ),
                             if (onArchive != null)
                               IconButton(
@@ -234,8 +246,15 @@ class ListGridCard extends StatelessWidget {
                                 ),
                                 tooltip: tr.archiveListAction,
                                 onPressed: onArchive,
-                                constraints: const BoxConstraints(),
-                                padding: const EdgeInsets.only(right: 6),
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                padding: const EdgeInsets.all(6),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
                               ),
                             if (onUnarchive != null)
                               IconButton(
@@ -245,20 +264,34 @@ class ListGridCard extends StatelessWidget {
                                 ),
                                 tooltip: tr.unarchiveListAction,
                                 onPressed: onUnarchive,
-                                constraints: const BoxConstraints(),
-                                padding: const EdgeInsets.only(right: 6),
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                padding: const EdgeInsets.all(6),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
                               ),
                             if (onDelete != null)
                               IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
                                   size: 18,
-                                  color: AppColors.delete,
+                                  color: context.destructiveColor,
                                 ),
                                 tooltip: tr.delete,
                                 onPressed: onDelete,
-                                constraints: const BoxConstraints(),
-                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                padding: const EdgeInsets.all(6),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
                               ),
                           ],
                         ),

@@ -458,16 +458,16 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                           list.id,
                           filteredCompleted.length,
                         ),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_sweep_outlined,
                           size: 16,
-                          color: AppColors.delete,
+                          color: context.destructiveColor,
                         ),
                         label: Text(
                           tr.deleteCompletedItems,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.delete,
+                            color: context.destructiveColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -547,48 +547,115 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
             if (list.type.sortOptions.length > 1 ||
                 list.type.supportsFavoritesFilter)
               _buildSortMenu(list, tr, sort, favoritesOnly),
-            if (completedItems.isNotEmpty)
-              IconButton(
-                key: const Key('delete_completed_items_app_bar_button'),
-                icon: const Icon(Icons.delete_sweep_outlined, size: 21),
-                tooltip: tr.deleteCompletedItems,
-                onPressed: () =>
-                    _handleDeleteCompletedItems(list.id, completedItems.length),
-              ),
-            if (list.canSyncAndShare)
-              Center(
-                child: RealtimePresenceBadge(
-                  onTap: () => ShareListSheet.show(context, list.id),
-                ),
-              ),
-            if (list.isOwner)
-              IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                tooltip: tr.rename,
-                onPressed: () => context.push('/list/${list.id}/edit'),
-              ),
-            IconButton(
-              key: const Key('duplicate_list_app_bar_button'),
-              icon: const Icon(Icons.copy_all_outlined, size: 20),
-              tooltip: tr.duplicateListAction,
-              onPressed: () async {
-                final duplicated = await ref
-                    .read(listsControllerProvider.notifier)
-                    .duplicateList(list.id);
-                if (duplicated != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(tr.listDuplicated),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              },
-            ),
             IconButton(
               icon: const Icon(Icons.group_add_outlined, size: 21),
               tooltip: tr.shareList,
               onPressed: () => ShareListSheet.show(context, list.id),
+            ),
+            PopupMenuButton<String>(
+              key: const Key('list_detail_more_menu_button'),
+              icon: const Icon(Icons.more_vert_rounded, size: 21),
+              tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+              onSelected: (value) async {
+                switch (value) {
+                  case 'edit':
+                    context.push('/list/${list.id}/edit');
+                  case 'duplicate':
+                    final confirmed =
+                        await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Text(tr.confirmDuplicateTitle),
+                            content: Text(
+                              tr.confirmDuplicateMessage(list.name),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => ctx.pop(false),
+                                child: Text(tr.cancel),
+                              ),
+                              FilledButton(
+                                key: const Key('confirm_duplicate_list_button'),
+                                onPressed: () => ctx.pop(true),
+                                child: Text(tr.duplicateListAction),
+                              ),
+                            ],
+                          ),
+                        ) ??
+                        false;
+                    if (!confirmed || !context.mounted) return;
+                    final duplicated = await ref
+                        .read(listsControllerProvider.notifier)
+                        .duplicateList(list.id);
+                    if (duplicated != null && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(tr.listDuplicated),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
+                  case 'delete_completed':
+                    _handleDeleteCompletedItems(list.id, completedItems.length);
+                }
+              },
+              itemBuilder: (_) => [
+                if (list.isOwner)
+                  PopupMenuItem<String>(
+                    key: const Key('edit_list_app_bar_button'),
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.edit_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            tr.rename,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                PopupMenuItem<String>(
+                  key: const Key('duplicate_list_app_bar_button'),
+                  value: 'duplicate',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.copy_all_outlined, size: 20),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          tr.duplicateListAction,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (completedItems.isNotEmpty)
+                  PopupMenuItem<String>(
+                    key: const Key('delete_completed_items_app_bar_button'),
+                    value: 'delete_completed',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.delete_sweep_outlined,
+                          size: 20,
+                          color: context.destructiveColor,
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            tr.deleteCompletedItems,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: context.destructiveColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ],
           const SizedBox(width: 8),
@@ -628,6 +695,12 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                         ),
                       ),
                       const Spacer(),
+                      if (list.canSyncAndShare) ...[
+                        RealtimePresenceBadge(
+                          onTap: () => ShareListSheet.show(context, list.id),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       if (list.totalCount > 0 && list.type.tracksCompletion)
                         Text(
                           (list.type == ListType.shopping ||
@@ -700,36 +773,29 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                         ),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: SizedBox(
-                            height: 28,
-                            child: ListView(
-                              scrollDirection: Axis.horizontal,
-                              children: list.collaborators.map((c) {
-                                return Container(
-                                  margin: const EdgeInsets.only(right: 6),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: list.collaborators.map((c) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.primaryContainerColor,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  c.name,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: context.onPrimaryContainerColor,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppColors.cardDark
-                                        : AppColors.primaryLight,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    c.name,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: isDark
-                                          ? AppColors.textPrimaryDark
-                                          : AppColors.primaryDark,
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ),
                       ],

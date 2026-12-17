@@ -24,7 +24,7 @@ Future<TodoItem?> showItemEditorSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: false,
+    showDragHandle: true,
     backgroundColor: context.cardSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -214,6 +214,7 @@ class _ItemEditorSheetState extends State<ItemEditorSheet> {
     }
     final url = _previewUrl;
     if (url == null) return const SizedBox.shrink();
+    final pixelHeight = (140 * MediaQuery.devicePixelRatioOf(context)).round();
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: ClipRRect(
@@ -222,6 +223,7 @@ class _ItemEditorSheetState extends State<ItemEditorSheet> {
           url,
           key: const Key('item_editor_preview'),
           height: 140,
+          cacheHeight: pixelHeight,
           width: double.infinity,
           fit: BoxFit.cover,
           excludeFromSemantics: true,
@@ -354,19 +356,8 @@ class _ItemEditorSheetState extends State<ItemEditorSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 8),
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: labelColor.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                 child: Row(
                   children: [
                     Icon(widget.type.icon, size: 20, color: AppColors.primary),
@@ -604,14 +595,14 @@ class _ItemEditorSheetState extends State<ItemEditorSheet> {
         for (var star = 1; star <= 5; star++)
           IconButton(
             key: Key('item_editor_rating_$star'),
-            visualDensity: VisualDensity.compact,
+            tooltip: '${_tr.ratingLabel}: $star/5',
             onPressed: () =>
                 setState(() => _rating = _rating == star ? null : star),
             icon: Icon(
               (_rating != null && star <= _rating!)
                   ? Icons.star_rounded
                   : Icons.star_border_rounded,
-              color: const Color(0xFFF59E0B),
+              color: context.starColor,
             ),
           ),
       ],

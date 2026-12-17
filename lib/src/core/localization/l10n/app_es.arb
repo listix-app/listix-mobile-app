@@ -559,6 +559,8 @@
   "addSubtask": "Agregar subtarea",
   "removeSubtask": "Quitar subtarea",
   "duplicateListAction": "Duplicar lista",
+  "confirmDuplicateTitle": "¿Duplicar lista?",
+  "confirmDuplicateMessage": "¿Crear una copia de \"{name}\" con todos sus items?",
   "listDuplicated": "Lista duplicada",
   "templatesHeading": "Plantillas rápidas (opcional)",
   "filterAllTypes": "Todas",

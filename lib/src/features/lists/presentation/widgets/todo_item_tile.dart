@@ -178,19 +178,17 @@ class MarketItemTile extends StatelessWidget {
               IconButton(
                 key: ValueKey('qty_dec_${item.id}'),
                 tooltip: tr.decreaseQuantity,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                icon: const Icon(Icons.remove_circle_outline_rounded, size: 18),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                padding: const EdgeInsets.all(8),
+                icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
                 onPressed: () => tile.onAdjustQuantity!(-1),
               ),
               IconButton(
                 key: ValueKey('qty_inc_${item.id}'),
                 tooltip: tr.increaseQuantity,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                padding: const EdgeInsets.all(8),
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
                 onPressed: () => tile.onAdjustQuantity!(1),
               ),
             ],
@@ -251,13 +249,13 @@ class ShoppingItemTile extends StatelessWidget {
         if (tile.onOpenLink != null && item.url != null)
           IconButton(
             key: ValueKey('link_${item.id}'),
-            icon: const Icon(
+            icon: Icon(
               Icons.open_in_new_rounded,
               size: 18,
-              color: AppColors.primary,
+              color: context.accentColor,
             ),
             tooltip: tr.openLink,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             padding: const EdgeInsets.all(8),
             onPressed: tile.onOpenLink,
           ),
@@ -335,17 +333,17 @@ class OptionItemTile extends StatelessWidget {
           if (description != null) _DescriptionLine(description, maxLines: 2),
           ItemMetaLine(
             entries: [
-              if (item.isChosen) (tr.chosenBadge, AppColors.primary),
+              if (item.isChosen) (tr.chosenBadge, context.accentColor),
               if (item.price != null) (tr.formatPrice(item.price!), null),
               if (item.rating != null)
-                ('★ ${item.rating}/5', const Color(0xFFF59E0B)),
+                ('★ ${item.rating}/5', context.starColor),
               if (evaluation != null && evaluation != ItemEvaluation.pending)
                 (tr.evaluationName(evaluation), null),
               ...attributeEntries,
               if ((item.pros ?? '').isNotEmpty)
-                ('+ ${item.pros}', AppColors.primary),
+                ('+ ${item.pros}', context.accentColor),
               if ((item.cons ?? '').isNotEmpty)
-                ('- ${item.cons}', AppColors.delete),
+                ('- ${item.cons}', context.destructiveColor),
             ],
           ),
         ],
@@ -354,13 +352,13 @@ class OptionItemTile extends StatelessWidget {
         if (tile.onOpenLink != null && item.url != null)
           IconButton(
             key: ValueKey('link_${item.id}'),
-            icon: const Icon(
+            icon: Icon(
               Icons.open_in_new_rounded,
               size: 18,
-              color: AppColors.primary,
+              color: context.accentColor,
             ),
             tooltip: tr.openLink,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             padding: const EdgeInsets.all(8),
             onPressed: tile.onOpenLink,
           ),
@@ -370,10 +368,10 @@ class OptionItemTile extends StatelessWidget {
             icon: Icon(
               item.isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
               size: 22,
-              color: item.isFavorite ? AppColors.star : mutedColor,
+              color: item.isFavorite ? context.starColor : mutedColor,
             ),
             tooltip: item.isFavorite ? tr.removeFavorite : tr.addFavorite,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             padding: const EdgeInsets.all(8),
             onPressed: tile.onToggleFavorite,
           ),
@@ -436,36 +434,39 @@ class TaskItemTile extends StatelessWidget {
                         ? null
                         : () => tile.onToggleSubtask!(subtask.id),
                     borderRadius: BorderRadius.circular(6),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            subtask.isCompleted
-                                ? Icons.check_box_rounded
-                                : Icons.check_box_outline_blank_rounded,
-                            size: 15,
-                            color: subtask.isCompleted
-                                ? tile._color
-                                : context.mutedTextColor,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              subtask.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                decoration: subtask.isCompleted
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                                color: context.mutedTextColor,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              subtask.isCompleted
+                                  ? Icons.check_box_rounded
+                                  : Icons.check_box_outline_blank_rounded,
+                              size: 16,
+                              color: subtask.isCompleted
+                                  ? tile._color
+                                  : context.mutedTextColor,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                subtask.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  decoration: subtask.isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                  color: context.mutedTextColor,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -5,6 +7,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../data/ad_config.dart';
 
 enum BannerAdStatus { loading, loaded, failed, disabled }
+
+final mobileAdsInitProvider = Provider<Future<void>?>((ref) => null);
 
 class BannerAdNotifier extends Notifier<BannerAdStatus> {
   BannerAd? _ad;
@@ -14,20 +18,31 @@ class BannerAdNotifier extends Notifier<BannerAdStatus> {
   @override
   BannerAdStatus build() {
     if (!ref.watch(adsEnabledProvider)) return BannerAdStatus.disabled;
-    _load();
     ref.onDispose(_disposeAd);
+    final initFuture = ref.watch(mobileAdsInitProvider);
+    if (initFuture != null) {
+      unawaited(
+        initFuture.whenComplete(() {
+          if (ref.mounted) {
+            _load();
+          }
+        }),
+      );
+    } else {
+      _load(updateState: false);
+    }
     return BannerAdStatus.loading;
   }
 
-  void _load() {
+  void _load({bool updateState = true}) {
     if (!ref.read(adsEnabledProvider)) {
       _disposeAd();
-      state = BannerAdStatus.disabled;
+      if (updateState) state = BannerAdStatus.disabled;
       return;
     }
 
     _disposeAd();
-    state = BannerAdStatus.loading;
+    if (updateState) state = BannerAdStatus.loading;
 
     _ad = BannerAd(
       adUnitId: AdConfig.bannerId,
@@ -35,20 +50,26 @@ class BannerAdNotifier extends Notifier<BannerAdStatus> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
-          state = BannerAdStatus.loaded;
+          if (ref.mounted) {
+            state = BannerAdStatus.loaded;
+          }
         },
         onAdFailedToLoad: (ad, error) {
           debugPrint('[BannerAd] Failed to load: ${error.message}');
           ad.dispose().catchError((_) {});
           _ad = null;
-          state = BannerAdStatus.failed;
+          if (ref.mounted) {
+            state = BannerAdStatus.failed;
+          }
         },
       ),
     );
 
     _ad!.load().catchError((error) {
       debugPrint('[BannerAd] Error during load: $error');
-      state = BannerAdStatus.failed;
+      if (ref.mounted) {
+        state = BannerAdStatus.failed;
+      }
     });
   }
 
@@ -70,20 +91,31 @@ class DetailBannerAdNotifier extends Notifier<BannerAdStatus> {
   @override
   BannerAdStatus build() {
     if (!ref.watch(adsEnabledProvider)) return BannerAdStatus.disabled;
-    _load();
     ref.onDispose(_disposeAd);
+    final initFuture = ref.watch(mobileAdsInitProvider);
+    if (initFuture != null) {
+      unawaited(
+        initFuture.whenComplete(() {
+          if (ref.mounted) {
+            _load();
+          }
+        }),
+      );
+    } else {
+      _load(updateState: false);
+    }
     return BannerAdStatus.loading;
   }
 
-  void _load() {
+  void _load({bool updateState = true}) {
     if (!ref.read(adsEnabledProvider)) {
       _disposeAd();
-      state = BannerAdStatus.disabled;
+      if (updateState) state = BannerAdStatus.disabled;
       return;
     }
 
     _disposeAd();
-    state = BannerAdStatus.loading;
+    if (updateState) state = BannerAdStatus.loading;
 
     _ad = BannerAd(
       adUnitId: AdConfig.bannerId,
@@ -91,20 +123,26 @@ class DetailBannerAdNotifier extends Notifier<BannerAdStatus> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
-          state = BannerAdStatus.loaded;
+          if (ref.mounted) {
+            state = BannerAdStatus.loaded;
+          }
         },
         onAdFailedToLoad: (ad, error) {
           debugPrint('[DetailBannerAd] Failed to load: ${error.message}');
           ad.dispose().catchError((_) {});
           _ad = null;
-          state = BannerAdStatus.failed;
+          if (ref.mounted) {
+            state = BannerAdStatus.failed;
+          }
         },
       ),
     );
 
     _ad!.load().catchError((error) {
       debugPrint('[DetailBannerAd] Error during load: $error');
-      state = BannerAdStatus.failed;
+      if (ref.mounted) {
+        state = BannerAdStatus.failed;
+      }
     });
   }
 

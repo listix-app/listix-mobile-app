@@ -16,11 +16,22 @@ extension ListTypeIcon on ListType {
 
   Color get accentColor => switch (this) {
     ListType.market => AppColors.primary,
-    ListType.shopping => const Color(0xFF2563EB),
-    ListType.options => const Color(0xFF7C3AED),
-    ListType.tasks => const Color(0xFFD97706),
+    ListType.shopping => AppColors.shoppingAccent,
+    ListType.options => AppColors.optionsAccent,
+    ListType.tasks => AppColors.tasksAccent,
     ListType.custom => AppColors.primary,
   };
+
+  Color accentColorFor(Brightness brightness) {
+    if (brightness != Brightness.dark) return accentColor;
+    return switch (this) {
+      ListType.market => AppColors.primaryOnDark,
+      ListType.shopping => AppColors.shoppingAccentDark,
+      ListType.options => AppColors.optionsAccentDark,
+      ListType.tasks => AppColors.tasksAccentDark,
+      ListType.custom => AppColors.primaryOnDark,
+    };
+  }
 }
 
 extension ListTypeStrings on AppStrings {

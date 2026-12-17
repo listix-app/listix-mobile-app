@@ -1201,7 +1201,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(fakeController.reorderedItemsCalled, isTrue);
 
-      await tester.tap(find.byTooltip('Renombrar'));
+      await tester.tap(find.byKey(const Key('list_detail_more_menu_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('edit_list_app_bar_button')));
       await tester.pumpAndSettle();
       expect(find.text('Edit: detail_1'), findsOneWidget);
     });
@@ -1549,6 +1551,14 @@ void main() {
           find.byKey(const Key('delete_completed_items_button')),
           findsOneWidget,
         );
+        expect(
+          find.byKey(const Key('list_detail_more_menu_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('list_detail_more_menu_button')));
+        await tester.pumpAndSettle();
+
         expect(
           find.byKey(const Key('delete_completed_items_app_bar_button')),
           findsOneWidget,

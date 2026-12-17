@@ -80,6 +80,18 @@ void main() {
       expect(AppEnvironmentConfig.parse('prod'), AppEnvironment.prod);
       expect(AppEnvironmentConfig.parse('Production'), AppEnvironment.prod);
       expect(AppEnvironmentConfig.parse('unknown'), AppEnvironment.dev);
+      expect(
+        AppEnvironmentConfig.resolveName(envName: 'prod', flavor: 'dev'),
+        'prod',
+      );
+      expect(
+        AppEnvironmentConfig.resolveName(envName: '', flavor: 'prod'),
+        'prod',
+      );
+      expect(
+        AppEnvironmentConfig.resolveName(envName: ' ', flavor: null),
+        'dev',
+      );
     });
 
     test('appTitle and badgeLabel cover every environment', () {

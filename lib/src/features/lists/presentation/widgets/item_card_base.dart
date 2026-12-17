@@ -164,12 +164,12 @@ class _DeleteBackground extends StatelessWidget {
       padding: const EdgeInsets.only(right: 20),
       margin: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.deleteBackground,
+        color: context.destructiveContainerColor,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.delete_outline,
-        color: AppColors.delete,
+        color: context.destructiveColor,
         size: 22,
       ),
     );
@@ -197,7 +197,7 @@ class _ActionButton extends StatelessWidget {
     return IconButton(
       icon: Icon(icon, size: iconSize, color: color),
       tooltip: tooltip,
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       padding: const EdgeInsets.all(8),
       onPressed: onPressed,
     );
@@ -218,11 +218,11 @@ class ItemCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      checked: isChecked,
-      label: label,
+    return ExcludeSemantics(
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
         width: 22,
         height: 22,
         decoration: BoxDecoration(
@@ -258,7 +258,9 @@ class ItemTitle extends StatelessWidget {
         ? AppColors.textSecondaryDark
         : AppColors.textSecondary;
     return AnimatedDefaultTextStyle(
-      duration: const Duration(milliseconds: 200),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
       style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w400,
@@ -337,6 +339,7 @@ class ItemThumbnail extends StatelessWidget {
       ),
     );
     final url = imageUrl;
+    final pixelSize = (size * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: url == null
@@ -345,6 +348,8 @@ class ItemThumbnail extends StatelessWidget {
               url,
               width: size,
               height: size,
+              cacheWidth: pixelSize,
+              cacheHeight: pixelSize,
               fit: BoxFit.cover,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => placeholder,

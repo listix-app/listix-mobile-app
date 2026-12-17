@@ -1155,6 +1155,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duplicateListAction => 'Duplicate list';
 
   @override
+  String get confirmDuplicateTitle => 'Duplicate list?';
+
+  @override
+  String confirmDuplicateMessage(String name) {
+    return 'Create a copy of \"$name\" with all its items?';
+  }
+
+  @override
   String get listDuplicated => 'List duplicated';
 
   @override

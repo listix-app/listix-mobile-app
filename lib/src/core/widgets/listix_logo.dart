@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_colors_context.dart';
 
 class ListixLogo extends StatelessWidget {
   final double size;
@@ -25,9 +26,9 @@ class ListixLogo extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF14B8A6), // Teal 500
-            AppColors.primary, // Teal 600
-            AppColors.primaryDark, // Teal 700
+            AppColors.logoGradientStart,
+            AppColors.primary,
+            AppColors.primaryDark,
           ],
         ),
         borderRadius: BorderRadius.circular(size * 0.28),
@@ -42,10 +43,7 @@ class ListixLogo extends StatelessWidget {
       child: CustomPaint(painter: _ListixLogoPainter()),
     );
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final resolvedTextColor =
-        textColor ??
-        (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary);
+    final resolvedTextColor = textColor ?? context.primaryTextColor;
 
     if (!showWordmark) return iconWidget;
 
@@ -67,8 +65,8 @@ class ListixLogo extends StatelessWidget {
             children: [
               TextSpan(
                 text: 'ix',
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: context.accentColor,
                   fontWeight: FontWeight.w800,
                 ),
               ),

@@ -8,6 +8,7 @@ import '../../../../core/services/url_launcher_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_colors_context.dart';
 import '../../../../core/theme/theme_controller.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/listix_logo.dart';
 
 class AboutScreen extends ConsumerWidget {
@@ -42,263 +43,273 @@ class AboutScreen extends ConsumerWidget {
         title: Text(tr.aboutApp),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: tr.back,
           onPressed: () => context.pop(),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        children: [
-          Center(
-            child: Column(
-              children: [
-                const ListixLogo(size: 72),
-                const SizedBox(height: 12),
-                Text(
-                  'Listix',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
-                    color: textTitleColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    tr.versionLabel('1.0.0', '1'),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryDark,
+      body: ContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          children: [
+            Center(
+              child: Column(
+                children: [
+                  const ListixLogo(size: 72),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Listix',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
+                      color: textTitleColor,
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  tr.appTagline,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: textSubColor,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          _ActionCard(
-            key: const Key('buy_coffee_card'),
-            icon: Icons.coffee_rounded,
-            iconColor: AppColors.coffee,
-            title: tr.buyMeACoffee,
-            subtitle: tr.buyMeACoffeeSubtitle,
-            onTap: () {
-              urlService.openUrl(coffeeUrl);
-            },
-            cardBg: cardBg,
-            borderColor: borderColor,
-            titleColor: textTitleColor,
-            subColor: textSubColor,
-          ),
-          const SizedBox(height: 12),
-          _ActionCard(
-            key: const Key('send_feedback_card'),
-            icon: Icons.feedback_outlined,
-            iconColor: AppColors.accentIndigo,
-            title: tr.sendFeedback,
-            subtitle: tr.sendFeedbackSubtitle,
-            onTap: () {
-              urlService.openEmail(feedbackEmail, subject: 'Listix Feedback');
-            },
-            cardBg: cardBg,
-            borderColor: borderColor,
-            titleColor: textTitleColor,
-            subColor: textSubColor,
-          ),
-          const SizedBox(height: 12),
-          _ActionCard(
-            key: const Key('rate_app_card'),
-            icon: Icons.star_rate_rounded,
-            iconColor: AppColors.star,
-            title: tr.rateApp,
-            subtitle: tr.rateAppSubtitle,
-            onTap: () {
-              urlService.openUrl(storeUrl);
-            },
-            cardBg: cardBg,
-            borderColor: borderColor,
-            titleColor: textTitleColor,
-            subColor: textSubColor,
-          ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderColor),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.palette_outlined,
-                      size: 20,
-                      color: AppColors.primary,
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      tr.themeTitle,
+                    decoration: BoxDecoration(
+                      color: context.primaryContainerColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      tr.versionLabel('1.0.0', '1'),
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: textTitleColor,
+                        color: context.onPrimaryContainerColor,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SegmentedButton<ThemeMode>(
-                  segments: [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      label: Text(tr.themeSystem),
-                      icon: const Icon(Icons.brightness_auto_rounded, size: 16),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      label: Text(tr.themeLight),
-                      icon: const Icon(Icons.light_mode_rounded, size: 16),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      label: Text(tr.themeDark),
-                      icon: const Icon(Icons.dark_mode_rounded, size: 16),
-                    ),
-                  ],
-                  selected: {currentThemeMode},
-                  onSelectionChanged: (selected) {
-                    themeNotifier.setThemeMode(selected.first);
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderColor),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.language_rounded,
-                      size: 20,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      tr.languageTitle,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: textTitleColor,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SegmentedButton<AppLanguage>(
-                  segments: [
-                    ButtonSegment(
-                      value: AppLanguage.es,
-                      label: Text(tr.spanish),
-                      icon: const Icon(Icons.flag_outlined, size: 16),
-                    ),
-                    ButtonSegment(
-                      value: AppLanguage.en,
-                      label: Text(tr.english),
-                      icon: const Icon(Icons.flag_outlined, size: 16),
-                    ),
-                  ],
-                  selected: {
-                    locale.languageCode == 'en'
-                        ? AppLanguage.en
-                        : AppLanguage.es,
-                  },
-                  onSelectionChanged: (selected) {
-                    localeNotifier.setLanguage(selected.first);
-                  },
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.resolveWith((states) {
-                      if (states.contains(WidgetState.selected)) {
-                        return isDark
-                            ? AppColors.primaryDark
-                            : AppColors.primaryLight;
-                      }
-                      return cardBg;
-                    }),
-                    foregroundColor: WidgetStateProperty.resolveWith((states) {
-                      if (states.contains(WidgetState.selected)) {
-                        return isDark
-                            ? AppColors.onPrimary
-                            : AppColors.primaryDark;
-                      }
-                      return textSubColor;
-                    }),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          _InfoCard(
-            icon: Icons.offline_bolt_outlined,
-            title: tr.offlineFirstTitle,
-            content: tr.offlineFirstStatement,
-          ),
-          const SizedBox(height: 16),
-          _InfoCard(
-            icon: Icons.shield_outlined,
-            title: tr.privacyPolicy,
-            content: tr.privacyStatement,
-          ),
-          const SizedBox(height: 16),
-          _InfoCard(
-            icon: Icons.description_outlined,
-            title: tr.termsOfService,
-            content: tr.termsStatement,
-          ),
-          const SizedBox(height: 28),
-          Center(
-            child: Text(
-              tr.copyrightFooter(DateTime.now().year),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: context.mutedTextColor,
+                  const SizedBox(height: 8),
+                  Text(
+                    tr.appTagline,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: textSubColor,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-        ],
+            const SizedBox(height: 24),
+            _ActionCard(
+              key: const Key('buy_coffee_card'),
+              icon: Icons.coffee_rounded,
+              iconColor: AppColors.coffee,
+              title: tr.buyMeACoffee,
+              subtitle: tr.buyMeACoffeeSubtitle,
+              onTap: () {
+                urlService.openUrl(coffeeUrl);
+              },
+              cardBg: cardBg,
+              borderColor: borderColor,
+              titleColor: textTitleColor,
+              subColor: textSubColor,
+            ),
+            const SizedBox(height: 12),
+            _ActionCard(
+              key: const Key('send_feedback_card'),
+              icon: Icons.feedback_outlined,
+              iconColor: AppColors.accentIndigo,
+              title: tr.sendFeedback,
+              subtitle: tr.sendFeedbackSubtitle,
+              onTap: () {
+                urlService.openEmail(feedbackEmail, subject: 'Listix Feedback');
+              },
+              cardBg: cardBg,
+              borderColor: borderColor,
+              titleColor: textTitleColor,
+              subColor: textSubColor,
+            ),
+            const SizedBox(height: 12),
+            _ActionCard(
+              key: const Key('rate_app_card'),
+              icon: Icons.star_rate_rounded,
+              iconColor: AppColors.star,
+              title: tr.rateApp,
+              subtitle: tr.rateAppSubtitle,
+              onTap: () {
+                urlService.openUrl(storeUrl);
+              },
+              cardBg: cardBg,
+              borderColor: borderColor,
+              titleColor: textTitleColor,
+              subColor: textSubColor,
+            ),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.palette_outlined,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        tr.themeTitle,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: textTitleColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SegmentedButton<ThemeMode>(
+                    segments: [
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        label: Text(tr.themeSystem),
+                        icon: const Icon(
+                          Icons.brightness_auto_rounded,
+                          size: 16,
+                        ),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        label: Text(tr.themeLight),
+                        icon: const Icon(Icons.light_mode_rounded, size: 16),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        label: Text(tr.themeDark),
+                        icon: const Icon(Icons.dark_mode_rounded, size: 16),
+                      ),
+                    ],
+                    selected: {currentThemeMode},
+                    onSelectionChanged: (selected) {
+                      themeNotifier.setThemeMode(selected.first);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.language_rounded,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        tr.languageTitle,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: textTitleColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SegmentedButton<AppLanguage>(
+                    segments: [
+                      ButtonSegment(
+                        value: AppLanguage.es,
+                        label: Text(tr.spanish),
+                        icon: const Icon(Icons.flag_outlined, size: 16),
+                      ),
+                      ButtonSegment(
+                        value: AppLanguage.en,
+                        label: Text(tr.english),
+                        icon: const Icon(Icons.flag_outlined, size: 16),
+                      ),
+                    ],
+                    selected: {
+                      locale.languageCode == 'en'
+                          ? AppLanguage.en
+                          : AppLanguage.es,
+                    },
+                    onSelectionChanged: (selected) {
+                      localeNotifier.setLanguage(selected.first);
+                    },
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.resolveWith((
+                        states,
+                      ) {
+                        if (states.contains(WidgetState.selected)) {
+                          return isDark
+                              ? AppColors.primaryDark
+                              : AppColors.primaryLight;
+                        }
+                        return cardBg;
+                      }),
+                      foregroundColor: WidgetStateProperty.resolveWith((
+                        states,
+                      ) {
+                        if (states.contains(WidgetState.selected)) {
+                          return isDark
+                              ? AppColors.onPrimary
+                              : AppColors.primaryDark;
+                        }
+                        return textSubColor;
+                      }),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _InfoCard(
+              icon: Icons.offline_bolt_outlined,
+              title: tr.offlineFirstTitle,
+              content: tr.offlineFirstStatement,
+            ),
+            const SizedBox(height: 16),
+            _InfoCard(
+              icon: Icons.shield_outlined,
+              title: tr.privacyPolicy,
+              content: tr.privacyStatement,
+            ),
+            const SizedBox(height: 16),
+            _InfoCard(
+              icon: Icons.description_outlined,
+              title: tr.termsOfService,
+              content: tr.termsStatement,
+            ),
+            const SizedBox(height: 28),
+            Center(
+              child: Text(
+                tr.copyrightFooter(DateTime.now().year),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: context.mutedTextColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }

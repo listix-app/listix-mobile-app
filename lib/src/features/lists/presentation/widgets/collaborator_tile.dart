@@ -26,30 +26,34 @@ class CollaboratorTile extends StatelessWidget {
     this.changeRoleTooltip = 'Cambiar rol',
   });
 
-  Widget _buildRoleBadge() {
+  Widget _buildRoleBadge(BuildContext context) {
     if (collaborator.isOwner) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: AppColors.primaryLight,
+          color: context.primaryContainerColor,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           ownerLabel,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.primaryDark,
+            color: context.onPrimaryContainerColor,
           ),
         ),
       );
     }
 
     final isAdmin = collaborator.role == CollaboratorRole.admin;
+    final badgeFg = isAdmin ? context.roleAdminColor : context.roleMemberColor;
+    final badgeBg = isAdmin
+        ? context.roleAdminContainerColor
+        : context.offlineContainerColor;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: isAdmin ? AppColors.roleAdminSubtle : AppColors.offlineSubtle,
+        color: badgeBg,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
@@ -60,16 +64,12 @@ class CollaboratorTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isAdmin ? AppColors.roleAdmin : AppColors.roleMember,
+              color: badgeFg,
             ),
           ),
           if (onRoleChanged != null) ...[
             const SizedBox(width: 2),
-            Icon(
-              Icons.arrow_drop_down_rounded,
-              size: 14,
-              color: isAdmin ? AppColors.roleAdmin : AppColors.roleMember,
-            ),
+            Icon(Icons.arrow_drop_down_rounded, size: 14, color: badgeFg),
           ],
         ],
       ),
@@ -96,13 +96,13 @@ class CollaboratorTile extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: AppColors.primaryLight,
+            backgroundColor: context.primaryContainerColor,
             child: Text(
               collaborator.initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primaryDark,
+                color: context.onPrimaryContainerColor,
               ),
             ),
           ),
@@ -117,9 +117,7 @@ class CollaboratorTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppColors.textPrimaryDark
-                        : AppColors.textPrimary,
+                    color: context.primaryTextColor,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -130,9 +128,7 @@ class CollaboratorTile extends StatelessWidget {
                     collaborator.email,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondary,
+                      color: context.secondaryTextColor,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -142,7 +138,7 @@ class CollaboratorTile extends StatelessWidget {
             ),
           ),
           if (collaborator.isOwner)
-            _buildRoleBadge()
+            _buildRoleBadge(context)
           else ...[
             if (onRoleChanged != null)
               PopupMenuButton<CollaboratorRole>(
@@ -155,10 +151,10 @@ class CollaboratorTile extends StatelessWidget {
                     value: CollaboratorRole.owner,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.verified_user_rounded,
                           size: 16,
-                          color: AppColors.primary,
+                          color: context.accentColor,
                         ),
                         const SizedBox(width: 8),
                         Text(ownerLabel),
@@ -169,10 +165,10 @@ class CollaboratorTile extends StatelessWidget {
                     value: CollaboratorRole.admin,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.shield_rounded,
                           size: 16,
-                          color: AppColors.roleAdmin,
+                          color: context.roleAdminColor,
                         ),
                         const SizedBox(width: 8),
                         Text(adminLabel),
@@ -183,10 +179,10 @@ class CollaboratorTile extends StatelessWidget {
                     value: CollaboratorRole.member,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.person_rounded,
                           size: 16,
-                          color: AppColors.roleMember,
+                          color: context.roleMemberColor,
                         ),
                         const SizedBox(width: 8),
                         Text(memberLabel),
@@ -194,18 +190,17 @@ class CollaboratorTile extends StatelessWidget {
                     ),
                   ),
                 ],
-                child: _buildRoleBadge(),
+                child: _buildRoleBadge(context),
               )
             else
-              _buildRoleBadge(),
+              _buildRoleBadge(context),
             if (onRemove != null)
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
                   size: 18,
-                  color: AppColors.textMuted,
+                  color: context.mutedTextColor,
                 ),
-                splashRadius: 18,
                 onPressed: onRemove,
                 tooltip: removeTooltip,
               ),

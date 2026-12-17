@@ -32,7 +32,7 @@ class ShareListSheet extends ConsumerStatefulWidget {
       barrierColor: Colors.black54,
       enableDrag: true,
       showDragHandle: false,
-      useSafeArea: false,
+      useSafeArea: true,
       builder: (ctx) => DraggableScrollableSheet(
         initialChildSize: 0.82,
         minChildSize: 0.45,
@@ -409,18 +409,18 @@ class _ShareListSheetState extends ConsumerState<ShareListSheet> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.lock_outline_rounded,
                           size: 16,
-                          color: AppColors.textSecondary,
+                          color: context.secondaryTextColor,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             tr.ownerOnlyAction,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: context.secondaryTextColor,
                             ),
                           ),
                         ),
@@ -453,9 +453,7 @@ class _ShareListSheetState extends ConsumerState<ShareListSheet> {
                       activeTrackColor: AppColors.primary.withValues(
                         alpha: 0.35,
                       ),
-                      inactiveThumbColor: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryDark,
+                      inactiveThumbColor: context.mutedTextColor,
                       inactiveTrackColor: isDark
                           ? AppColors.surfaceDark
                           : AppColors.borderLight,
@@ -574,7 +572,7 @@ class _ShareListSheetState extends ConsumerState<ShareListSheet> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${tr.collaboratorsHeading} (${list.collaborators.length}/5 máx.)',
+                        '${tr.collaboratorsHeading} (${list.collaborators.length}/5)',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -710,7 +708,7 @@ class _ShareInviteUrlCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Enlace para compartir',
+                  shareButtonLabel,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
