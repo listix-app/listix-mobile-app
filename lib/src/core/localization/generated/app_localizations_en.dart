@@ -1185,4 +1185,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusDiscarded => 'Discarded';
+
+  @override
+  String get validatingInviteLink => 'Validating invitation link...';
+
+  @override
+  String get validatingInviteSubtitle =>
+      'Please wait a moment while we sync the list.';
+
+  @override
+  String get couldNotJoinList => 'Could not join the list';
+
+  @override
+  String get joinedSuccessfully => 'You joined successfully!';
+
+  @override
+  String joinedListSummary(int items, int members) {
+    return '$items items • $members active members';
+  }
+
+  @override
+  String get apiServiceUnavailable => 'The API service is unavailable.';
+
+  @override
+  String get shareLinkHint =>
+      'Share this link so others can view and edit the list in real time.';
+
+  @override
+  String get pendingSyncTooltip => 'Pending sync';
 }

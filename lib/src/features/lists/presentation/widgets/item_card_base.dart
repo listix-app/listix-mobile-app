@@ -49,7 +49,7 @@ class ItemCardBase extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final mutedColor = context.mutedTextColor;
     final borderColor = isHighlighted
-        ? AppColors.primary
+        ? context.accentColor
         : (isDark
               ? AppColors.borderDark.withValues(alpha: 0.7)
               : AppColors.borderLight.withValues(alpha: 0.7));

@@ -23,6 +23,7 @@ class TodoItemTile extends StatelessWidget {
   final VoidCallback? onOpenLink;
   final void Function(double delta)? onAdjustQuantity;
   final void Function(String subtaskId)? onToggleSubtask;
+  final DateTime? today;
 
   const TodoItemTile({
     super.key,
@@ -40,6 +41,7 @@ class TodoItemTile extends StatelessWidget {
     this.onOpenLink,
     this.onAdjustQuantity,
     this.onToggleSubtask,
+    this.today,
   });
 
   AppStrings get _tr => strings ?? AppStrings(AppLanguage.es);
@@ -61,11 +63,13 @@ String formatNumber(double value) => value == value.roundToDouble()
     ? value.toInt().toString()
     : value.toString();
 
-Color priorityColor(ItemPriority priority) => switch (priority) {
-  ItemPriority.high => AppColors.delete,
-  ItemPriority.medium => AppColors.syncPending,
-  ItemPriority.low => AppColors.offline,
-};
+Color priorityColor(ItemPriority priority, {bool isDark = false}) =>
+    switch (priority) {
+      ItemPriority.high => isDark ? AppColors.deleteDark : AppColors.delete,
+      ItemPriority.medium =>
+        isDark ? AppColors.syncPendingDark : AppColors.syncPending,
+      ItemPriority.low => isDark ? AppColors.offlineDark : AppColors.offline,
+    };
 
 class _CheckableItemCard extends StatelessWidget {
   final TodoItemTile tile;
@@ -223,10 +227,13 @@ class ShoppingItemTile extends StatelessWidget {
       content: [
         ItemMetaLine(
           entries: [
-            if (isDiscarded) (tr.statusDiscarded, AppColors.offline),
+            if (isDiscarded) (tr.statusDiscarded, context.offlineColor),
             if (item.store != null) (item.store!, null),
             if (item.priority != null)
-              (tr.priorityName(item.priority!), priorityColor(item.priority!)),
+              (
+                tr.priorityName(item.priority!),
+                priorityColor(item.priority!, isDark: isDark),
+              ),
           ],
         ),
       ],
@@ -301,13 +308,15 @@ class OptionItemTile extends StatelessWidget {
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          InkResponse(
-            key: const Key('chosen_indicator'),
-            onTap: tile.onToggle,
-            radius: 22,
-            child: Tooltip(
-              message: item.isChosen ? tr.unmarkChosen : tr.markChosen,
-              child: Icon(
+          Semantics(
+            selected: item.isChosen,
+            child: IconButton(
+              key: const Key('chosen_indicator'),
+              onPressed: tile.onToggle,
+              tooltip: item.isChosen ? tr.unmarkChosen : tr.markChosen,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              padding: const EdgeInsets.all(8),
+              icon: Icon(
                 item.isChosen
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
@@ -389,8 +398,9 @@ class TaskItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final item = tile.item;
     final tr = tile._tr;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final dueDate = item.dueDate;
-    final today = DateTime.now();
+    final today = tile.today ?? DateTime.now();
     final isOverdue =
         dueDate != null &&
         !item.isCompleted &&
@@ -409,13 +419,16 @@ class TaskItemTile extends StatelessWidget {
         if (description != null) _DescriptionLine(description),
         ItemMetaLine(
           entries: [
-            if (item.isInProgress) (tr.inProgressLabel, AppColors.primary),
+            if (item.isInProgress) (tr.inProgressLabel, context.accentColor),
             if (item.priority != null)
-              (tr.priorityName(item.priority!), priorityColor(item.priority!)),
+              (
+                tr.priorityName(item.priority!),
+                priorityColor(item.priority!, isDark: isDark),
+              ),
             if (dueDate != null)
               (
                 MaterialLocalizations.of(context).formatMediumDate(dueDate),
-                isOverdue ? AppColors.delete : null,
+                isOverdue ? context.destructiveColor : null,
               ),
             if (subtasks.isNotEmpty)
               ('$completedSubtasks/${subtasks.length}', null),
@@ -428,44 +441,48 @@ class TaskItemTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final subtask in subtasks)
-                  InkWell(
-                    key: ValueKey('subtask_${item.id}_${subtask.id}'),
-                    onTap: tile.onToggleSubtask == null
-                        ? null
-                        : () => tile.onToggleSubtask!(subtask.id),
-                    borderRadius: BorderRadius.circular(6),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              subtask.isCompleted
-                                  ? Icons.check_box_rounded
-                                  : Icons.check_box_outline_blank_rounded,
-                              size: 16,
-                              color: subtask.isCompleted
-                                  ? tile._color
-                                  : context.mutedTextColor,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                subtask.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  decoration: subtask.isCompleted
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                  color: context.mutedTextColor,
+                  Semantics(
+                    checked: subtask.isCompleted,
+                    label: subtask.title,
+                    child: InkWell(
+                      key: ValueKey('subtask_${item.id}_${subtask.id}'),
+                      onTap: tile.onToggleSubtask == null
+                          ? null
+                          : () => tile.onToggleSubtask!(subtask.id),
+                      borderRadius: BorderRadius.circular(6),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                subtask.isCompleted
+                                    ? Icons.check_box_rounded
+                                    : Icons.check_box_outline_blank_rounded,
+                                size: 18,
+                                color: subtask.isCompleted
+                                    ? tile._color
+                                    : context.mutedTextColor,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  subtask.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    decoration: subtask.isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: context.mutedTextColor,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

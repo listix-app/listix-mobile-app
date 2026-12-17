@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/locale_controller.dart';
+import '../../../../core/services/app_info_service.dart';
 import '../../../../core/services/url_launcher_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_colors_context.dart';
@@ -26,6 +27,8 @@ class AboutScreen extends ConsumerWidget {
     final localeNotifier = ref.read(localeControllerProvider.notifier);
     final currentThemeMode = ref.watch(themeModeControllerProvider);
     final themeNotifier = ref.read(themeModeControllerProvider.notifier);
+    final appVersion =
+        ref.watch(appVersionProvider).value ?? AppVersionInfo.fallback;
     final urlService = ref.read(urlLauncherServiceProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -49,7 +52,12 @@ class AboutScreen extends ConsumerWidget {
       ),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             Center(
               child: Column(
@@ -76,7 +84,10 @@ class AboutScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      tr.versionLabel('1.0.0', '1'),
+                      tr.versionLabel(
+                        appVersion.version,
+                        appVersion.buildNumber,
+                      ),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -101,7 +112,7 @@ class AboutScreen extends ConsumerWidget {
             _ActionCard(
               key: const Key('buy_coffee_card'),
               icon: Icons.coffee_rounded,
-              iconColor: AppColors.coffee,
+              iconColor: context.coffeeColor,
               title: tr.buyMeACoffee,
               subtitle: tr.buyMeACoffeeSubtitle,
               onTap: () {
@@ -116,7 +127,7 @@ class AboutScreen extends ConsumerWidget {
             _ActionCard(
               key: const Key('send_feedback_card'),
               icon: Icons.feedback_outlined,
-              iconColor: AppColors.accentIndigo,
+              iconColor: context.indigoAccentColor,
               title: tr.sendFeedback,
               subtitle: tr.sendFeedbackSubtitle,
               onTap: () {
@@ -131,7 +142,7 @@ class AboutScreen extends ConsumerWidget {
             _ActionCard(
               key: const Key('rate_app_card'),
               icon: Icons.star_rate_rounded,
-              iconColor: AppColors.star,
+              iconColor: context.starColor,
               title: tr.rateApp,
               subtitle: tr.rateAppSubtitle,
               onTap: () {
@@ -155,10 +166,10 @@ class AboutScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.palette_outlined,
                         size: 20,
-                        color: AppColors.primary,
+                        color: context.accentColor,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -172,30 +183,79 @@ class AboutScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text(tr.themeSystem),
-                        icon: const Icon(
-                          Icons.brightness_auto_rounded,
-                          size: 16,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final compact =
+                          constraints.maxWidth < 360 ||
+                          MediaQuery.textScalerOf(context).scale(1.0) > 1.15;
+                      ButtonSegment<ThemeMode> buildSegment({
+                        required ThemeMode value,
+                        required String label,
+                        required IconData icon,
+                      }) {
+                        if (compact) {
+                          return ButtonSegment<ThemeMode>(
+                            value: value,
+                            label: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(icon, size: 18),
+                                const SizedBox(height: 4),
+                                Text(
+                                  label,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        return ButtonSegment<ThemeMode>(
+                          value: value,
+                          icon: Icon(icon, size: 16),
+                          label: Text(
+                            label,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }
+
+                      return SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          showSelectedIcon: false,
+                          style: SegmentedButton.styleFrom(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 6 : 10,
+                              vertical: compact ? 10 : 12,
+                            ),
+                          ),
+                          segments: [
+                            buildSegment(
+                              value: ThemeMode.system,
+                              label: tr.themeSystem,
+                              icon: Icons.brightness_auto_rounded,
+                            ),
+                            buildSegment(
+                              value: ThemeMode.light,
+                              label: tr.themeLight,
+                              icon: Icons.light_mode_rounded,
+                            ),
+                            buildSegment(
+                              value: ThemeMode.dark,
+                              label: tr.themeDark,
+                              icon: Icons.dark_mode_rounded,
+                            ),
+                          ],
+                          selected: {currentThemeMode},
+                          onSelectionChanged: (selected) {
+                            themeNotifier.setThemeMode(selected.first);
+                          },
                         ),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text(tr.themeLight),
-                        icon: const Icon(Icons.light_mode_rounded, size: 16),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text(tr.themeDark),
-                        icon: const Icon(Icons.dark_mode_rounded, size: 16),
-                      ),
-                    ],
-                    selected: {currentThemeMode},
-                    onSelectionChanged: (selected) {
-                      themeNotifier.setThemeMode(selected.first);
+                      );
                     },
                   ),
                 ],
@@ -214,10 +274,10 @@ class AboutScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.language_rounded,
                         size: 20,
-                        color: AppColors.primary,
+                        color: context.accentColor,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -429,7 +489,7 @@ class _InfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.primary),
+              Icon(icon, size: 20, color: context.accentColor),
               const SizedBox(width: 8),
               Text(
                 title,

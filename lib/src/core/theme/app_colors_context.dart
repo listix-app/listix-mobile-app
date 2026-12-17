@@ -66,4 +66,10 @@ extension AppSurfaceColors on BuildContext {
 
   Color get roleMemberColor =>
       isDarkTheme ? AppColors.roleMemberDark : AppColors.roleMember;
+
+  Color get coffeeColor =>
+      isDarkTheme ? AppColors.coffeeDark : AppColors.coffee;
+
+  Color get indigoAccentColor =>
+      isDarkTheme ? AppColors.accentIndigoDark : AppColors.accentIndigo;
 }

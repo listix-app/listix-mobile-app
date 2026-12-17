@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../localization/generated/app_localizations.dart';
+import '../theme/app_colors_context.dart';
 
 class SyncIndicator extends StatelessWidget {
   final bool isSynced;
   final double size;
   final bool showTooltip;
+  final String? tooltip;
 
   const SyncIndicator({
     super.key,
     required this.isSynced,
     this.size = 7.0,
     this.showTooltip = true,
+    this.tooltip,
   });
 
   @override
@@ -23,8 +26,8 @@ class SyncIndicator extends StatelessWidget {
     final indicator = Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: AppColors.syncPending,
+      decoration: BoxDecoration(
+        color: context.syncPendingColor,
         shape: BoxShape.circle,
       ),
     );
@@ -33,6 +36,13 @@ class SyncIndicator extends StatelessWidget {
       return indicator;
     }
 
-    return Tooltip(message: 'Pendiente de sincronizar', child: indicator);
+    final message =
+        tooltip ??
+        Localizations.of<AppLocalizations>(
+          context,
+          AppLocalizations,
+        )?.pendingSyncTooltip ??
+        '';
+    return Tooltip(message: message, child: indicator);
   }
 }

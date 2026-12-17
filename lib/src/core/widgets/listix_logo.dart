@@ -53,8 +53,8 @@ class ListixLogo extends StatelessWidget {
       children: [
         iconWidget,
         SizedBox(width: size * 0.32),
-        RichText(
-          text: TextSpan(
+        Text.rich(
+          TextSpan(
             text: 'List',
             style: TextStyle(
               fontSize: fontSize ?? (size * 0.72),

@@ -404,10 +404,10 @@ class _CreateEditListScreenState extends ConsumerState<CreateEditListScreen> {
                                                   });
                                                 },
                                                 borderRadius:
-                                                    BorderRadius.circular(22),
+                                                    BorderRadius.circular(24),
                                                 child: Container(
-                                                  width: 44,
-                                                  height: 44,
+                                                  width: 48,
+                                                  height: 48,
                                                   decoration: BoxDecoration(
                                                     color: color,
                                                     shape: BoxShape.circle,
@@ -504,7 +504,11 @@ class _SelectedTypeChip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(type.icon, size: 20, color: type.accentColor),
+          Icon(
+            type.icon,
+            size: 20,
+            color: type.accentColorFor(Theme.of(context).brightness),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

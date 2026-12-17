@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/locale_controller.dart';
+import '../../../../core/services/app_info_service.dart';
 import '../../../../core/services/url_launcher_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_colors_context.dart';
@@ -41,6 +42,8 @@ class SettingsScreen extends ConsumerWidget {
     final lockState = ref.watch(appLockControllerProvider);
     final layoutMode = ref.watch(listLayoutControllerProvider);
     final layoutNotifier = ref.read(listLayoutControllerProvider.notifier);
+    final appVersion =
+        ref.watch(appVersionProvider).value ?? AppVersionInfo.fallback;
     final urlService = ref.read(urlLauncherServiceProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -68,7 +71,12 @@ class SettingsScreen extends ConsumerWidget {
       ),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             Center(
               child: Column(
@@ -86,7 +94,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${tr.version} 1.0.0',
+                    '${tr.version} ${appVersion.version}',
                     style: TextStyle(fontSize: 13, color: textSubColor),
                   ),
                   const SizedBox(height: 4),
@@ -114,24 +122,38 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: SegmentedButton<ListLayoutMode>(
-                  key: const Key('layout_segmented_button'),
-                  segments: [
-                    ButtonSegment<ListLayoutMode>(
-                      value: ListLayoutMode.list,
-                      label: Text(tr.layoutList),
-                      icon: const Icon(Icons.view_agenda_outlined),
-                    ),
-                    ButtonSegment<ListLayoutMode>(
-                      value: ListLayoutMode.grid,
-                      label: Text(tr.layoutGrid),
-                      icon: const Icon(Icons.grid_view_rounded),
-                    ),
-                  ],
-                  selected: {layoutMode},
-                  onSelectionChanged: (Set<ListLayoutMode> newSelection) {
-                    layoutNotifier.setLayoutMode(newSelection.first);
-                  },
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<ListLayoutMode>(
+                    key: const Key('layout_segmented_button'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment<ListLayoutMode>(
+                        value: ListLayoutMode.list,
+                        label: Text(
+                          tr.layoutList,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        icon: const Icon(Icons.view_agenda_outlined, size: 18),
+                      ),
+                      ButtonSegment<ListLayoutMode>(
+                        value: ListLayoutMode.grid,
+                        label: Text(
+                          tr.layoutGrid,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        icon: const Icon(Icons.grid_view_rounded, size: 18),
+                      ),
+                    ],
+                    selected: {layoutMode},
+                    onSelectionChanged: (Set<ListLayoutMode> newSelection) {
+                      layoutNotifier.setLayoutMode(newSelection.first);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -147,33 +169,80 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SegmentedButton<ThemeMode>(
-                      segments: [
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.system,
-                          label: Text(tr.themeSystem),
-                          icon: const Icon(Icons.brightness_auto_rounded),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compact =
+                        constraints.maxWidth < 360 ||
+                        MediaQuery.textScalerOf(context).scale(1.0) > 1.15;
+                    ButtonSegment<ThemeMode> buildSegment({
+                      required ThemeMode value,
+                      required String label,
+                      required IconData icon,
+                    }) {
+                      if (compact) {
+                        return ButtonSegment<ThemeMode>(
+                          value: value,
+                          label: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(icon, size: 18),
+                              const SizedBox(height: 4),
+                              Text(
+                                label,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      return ButtonSegment<ThemeMode>(
+                        value: value,
+                        icon: Icon(icon, size: 18),
+                        label: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.light,
-                          label: Text(tr.themeLight),
-                          icon: const Icon(Icons.wb_sunny_rounded),
+                      );
+                    }
+
+                    return SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        style: SegmentedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 6 : 10,
+                            vertical: compact ? 10 : 12,
+                          ),
                         ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.dark,
-                          label: Text(tr.themeDark),
-                          icon: const Icon(Icons.nightlight_round),
-                        ),
-                      ],
-                      selected: {currentThemeMode},
-                      onSelectionChanged: (Set<ThemeMode> newSelection) {
-                        themeNotifier.setThemeMode(newSelection.first);
-                      },
-                    ),
-                  ],
+                        segments: [
+                          buildSegment(
+                            value: ThemeMode.system,
+                            label: tr.themeSystem,
+                            icon: Icons.brightness_auto_rounded,
+                          ),
+                          buildSegment(
+                            value: ThemeMode.light,
+                            label: tr.themeLight,
+                            icon: Icons.wb_sunny_rounded,
+                          ),
+                          buildSegment(
+                            value: ThemeMode.dark,
+                            label: tr.themeDark,
+                            icon: Icons.nightlight_round,
+                          ),
+                        ],
+                        selected: {currentThemeMode},
+                        onSelectionChanged: (Set<ThemeMode> newSelection) {
+                          themeNotifier.setThemeMode(newSelection.first);
+                        },
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -189,18 +258,38 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment<String>(value: 'es', label: Text('Español')),
-                    ButtonSegment<String>(value: 'en', label: Text('English')),
-                  ],
-                  selected: {locale.languageCode},
-                  onSelectionChanged: (Set<String> newSelection) {
-                    final code = newSelection.first;
-                    localeNotifier.setLanguage(
-                      code == 'en' ? AppLanguage.en : AppLanguage.es,
-                    );
-                  },
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment<String>(
+                        value: 'es',
+                        label: Text(
+                          'Español',
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'en',
+                        label: Text(
+                          'English',
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                    selected: {locale.languageCode},
+                    onSelectionChanged: (Set<String> newSelection) {
+                      final code = newSelection.first;
+                      localeNotifier.setLanguage(
+                        code == 'en' ? AppLanguage.en : AppLanguage.es,
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -209,25 +298,22 @@ class SettingsScreen extends ConsumerWidget {
             _SettingsSectionTitle(title: tr.notificationsTitle),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: SwitchListTile.adaptive(
                 key: const Key('notification_switch'),
                 value: notifState.isEnabled,
-                activeThumbColor: AppColors.primary,
-                activeTrackColor: AppColors.primary.withValues(alpha: 0.35),
+                activeThumbColor: context.accentColor,
+                activeTrackColor: context.accentColor.withValues(alpha: 0.35),
                 inactiveThumbColor: context.mutedTextColor,
                 inactiveTrackColor: isDark
                     ? AppColors.surfaceDark
                     : AppColors.borderLight,
                 thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
                   if (states.contains(WidgetState.selected)) {
-                    return const Icon(
+                    return Icon(
                       Icons.check_rounded,
-                      color: AppColors.onPrimary,
+                      color: isDark
+                          ? AppColors.surfaceDark
+                          : AppColors.onPrimary,
                       size: 14,
                     );
                   }
@@ -253,7 +339,7 @@ class SettingsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: notifState.isEnabled
-                        ? AppColors.primary.withValues(alpha: 0.12)
+                        ? context.accentColor.withValues(alpha: 0.12)
                         : (context.surfaceColor),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -262,7 +348,7 @@ class SettingsScreen extends ConsumerWidget {
                         ? Icons.notifications_active_rounded
                         : Icons.notifications_outlined,
                     color: notifState.isEnabled
-                        ? AppColors.primary
+                        ? context.accentColor
                         : (isDark
                               ? AppColors.textSecondaryDark
                               : AppColors.textMuted),
@@ -276,25 +362,22 @@ class SettingsScreen extends ConsumerWidget {
             _SettingsSectionTitle(title: tr.appLock),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: SwitchListTile.adaptive(
                 key: const Key('app_lock_switch'),
                 value: lockState.isEnabled,
-                activeThumbColor: AppColors.primary,
-                activeTrackColor: AppColors.primary.withValues(alpha: 0.35),
+                activeThumbColor: context.accentColor,
+                activeTrackColor: context.accentColor.withValues(alpha: 0.35),
                 inactiveThumbColor: context.mutedTextColor,
                 inactiveTrackColor: isDark
                     ? AppColors.surfaceDark
                     : AppColors.borderLight,
                 thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
                   if (states.contains(WidgetState.selected)) {
-                    return const Icon(
+                    return Icon(
                       Icons.check_rounded,
-                      color: AppColors.onPrimary,
+                      color: isDark
+                          ? AppColors.surfaceDark
+                          : AppColors.onPrimary,
                       size: 14,
                     );
                   }
@@ -331,7 +414,7 @@ class SettingsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: lockState.isEnabled
-                        ? AppColors.primary.withValues(alpha: 0.12)
+                        ? context.accentColor.withValues(alpha: 0.12)
                         : (context.surfaceColor),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -340,7 +423,7 @@ class SettingsScreen extends ConsumerWidget {
                         ? Icons.lock_rounded
                         : Icons.lock_open_rounded,
                     color: lockState.isEnabled
-                        ? AppColors.primary
+                        ? context.accentColor
                         : (isDark
                               ? AppColors.textSecondaryDark
                               : AppColors.textMuted),
@@ -354,22 +437,17 @@ class SettingsScreen extends ConsumerWidget {
             _SettingsSectionTitle(title: tr.backupAndExport),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: ListTile(
                 key: const Key('settings_backup_and_export_tile'),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
+                    color: context.accentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.backup_table_rounded,
-                    color: AppColors.primary,
+                    color: context.accentColor,
                     size: 22,
                   ),
                 ),
@@ -396,11 +474,6 @@ class SettingsScreen extends ConsumerWidget {
             _SettingsSectionTitle(title: tr.supportAndFeedback),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: Column(
                 children: [
                   if (showBuyCoffee) ...[
@@ -409,12 +482,12 @@ class SettingsScreen extends ConsumerWidget {
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.coffee.withValues(alpha: 0.12),
+                          color: context.coffeeColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.coffee_rounded,
-                          color: AppColors.coffee,
+                          color: context.coffeeColor,
                           size: 22,
                         ),
                       ),
@@ -429,10 +502,10 @@ class SettingsScreen extends ConsumerWidget {
                         tr.buyMeACoffeeSubtitle,
                         style: TextStyle(fontSize: 12, color: textSubColor),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.open_in_new_rounded,
                         size: 18,
-                        color: AppColors.textMuted,
+                        color: context.mutedTextColor,
                       ),
                       onTap: () => urlService.openUrl(coffeeUrl),
                     ),
@@ -443,12 +516,14 @@ class SettingsScreen extends ConsumerWidget {
                     leading: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.accentIndigo.withValues(alpha: 0.12),
+                        color: context.indigoAccentColor.withValues(
+                          alpha: 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.feedback_outlined,
-                        color: AppColors.accentIndigo,
+                        color: context.indigoAccentColor,
                         size: 22,
                       ),
                     ),
@@ -463,9 +538,9 @@ class SettingsScreen extends ConsumerWidget {
                       tr.sendFeedbackSubtitle,
                       style: TextStyle(fontSize: 12, color: textSubColor),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.chevron_right_rounded,
-                      color: AppColors.textMuted,
+                      color: context.mutedTextColor,
                     ),
                     onTap: () => urlService.openEmail(
                       feedbackEmail,
@@ -479,12 +554,12 @@ class SettingsScreen extends ConsumerWidget {
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.star.withValues(alpha: 0.12),
+                          color: context.starColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.star_rate_rounded,
-                          color: AppColors.star,
+                          color: context.starColor,
                           size: 22,
                         ),
                       ),
@@ -499,10 +574,10 @@ class SettingsScreen extends ConsumerWidget {
                         tr.rateAppSubtitle,
                         style: TextStyle(fontSize: 12, color: textSubColor),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.open_in_new_rounded,
                         size: 18,
-                        color: AppColors.textMuted,
+                        color: context.mutedTextColor,
                       ),
                       onTap: () => urlService.openUrl(storeUrl),
                     ),
@@ -618,7 +693,7 @@ class _SettingsInfoCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.primary),
+                Icon(icon, size: 20, color: context.accentColor),
                 const SizedBox(width: 8),
                 Text(
                   title,

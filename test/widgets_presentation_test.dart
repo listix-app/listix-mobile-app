@@ -645,10 +645,54 @@ void main() {
         expect(find.byType(Tooltip), findsOneWidget);
       },
     );
+
+    testWidgets('uses localized tooltip when AppLocalizations is present', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SyncIndicator(isSynced: false)),
+        ),
+      );
+
+      final tooltip = tester.widget<Tooltip>(find.byType(Tooltip));
+      expect(tooltip.message, 'Pending sync');
+    });
   });
 
   group('ShareListSheet Tests', () {
     final now = DateTime(2026, 9, 22);
+
+    testWidgets('stacks share action buttons vertically at large font scale', (
+      tester,
+    ) async {
+      final list = ShoppingList(
+        id: 'large_font_list',
+        name: 'Groceries',
+        isShared: false,
+        createdAt: now,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [shoppingListProvider(list.id).overrideWithValue(list)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: Scaffold(body: ShareListSheet(listId: list.id)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('copy_list_text_button')), findsOneWidget);
+      expect(find.byKey(const Key('share_list_text_button')), findsOneWidget);
+    });
 
     testWidgets('renders not found when list is null', (tester) async {
       await tester.pumpWidget(

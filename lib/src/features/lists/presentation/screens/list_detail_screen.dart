@@ -102,7 +102,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
         Icons.sort_rounded,
         size: 21,
         color: (sort != ItemSort.manual || favoritesOnly)
-            ? AppColors.primary
+            ? context.accentColor
             : null,
       ),
       tooltip: tr.sortItems,
@@ -178,6 +178,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
     TodoItem item,
     Color listColor, {
     int? reorderIndex,
+    DateTime? today,
   }) {
     final notifier = ref.read(listsControllerProvider.notifier);
     return TodoItemTile(
@@ -188,6 +189,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
       attributeNames: list.attributeNames,
       strings: ref.read(stringsProvider),
       activeColor: listColor,
+      today: today,
       onToggle: () => list.type == ListType.options
           ? notifier.toggleChosenItem(list.id, item.id)
           : notifier.toggleItem(list.id, item.id),
@@ -207,13 +209,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
     );
   }
 
-  List<Widget> _buildCategoryGroups(
-    ShoppingList list,
-    List<TodoItem> pending,
-    Color listColor,
-    AppStrings tr,
-    bool isDark,
-  ) {
+  List<Object> _buildCategoryEntries(List<TodoItem> pending) {
     final order = MarketCatalog.categories;
     String keyOf(TodoItem item) => order.contains(item.category)
         ? item.category!
@@ -225,22 +221,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
     final sortedKeys = groups.keys.toList()
       ..sort((a, b) => order.indexOf(a).compareTo(order.indexOf(b)));
     return [
-      for (final key in sortedKeys) ...[
-        Padding(
-          key: Key('category_header_$key'),
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-          child: Text(
-            tr.categoryName(key).toUpperCase(),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-              color: context.mutedTextColor,
-            ),
-          ),
-        ),
-        for (final item in groups[key]!) _buildItemTile(list, item, listColor),
-      ],
+      for (final key in sortedKeys) ...[key, ...groups[key]!],
     ];
   }
 
@@ -357,6 +338,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: tr.back,
             onPressed: () => context.pop(),
           ),
         ),
@@ -415,19 +397,21 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
         ? Color(list.color!)
         : AppColors.primary;
 
-    final Widget? completedFooter = filteredCompleted.isEmpty
+    final today = DateTime.now();
+
+    final Widget? completedHeader = filteredCompleted.isEmpty
         ? null
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    _isCompletedExpanded = !_isCompletedExpanded;
-                  });
-                },
-                borderRadius: BorderRadius.circular(8),
+        : Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: InkWell(
+              onTap: () {
+                setState(() {
+                  _isCompletedExpanded = !_isCompletedExpanded;
+                });
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 6.0,
@@ -476,9 +460,18 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                   ),
                 ),
               ),
+            ),
+          );
+
+    final Widget? completedFooter = completedHeader == null
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              completedHeader,
               if (_isCompletedExpanded)
                 ...filteredCompleted.map(
-                  (item) => _buildItemTile(list, item, listColor),
+                  (item) => _buildItemTile(list, item, listColor, today: today),
                 ),
             ],
           );
@@ -828,21 +821,94 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                       },
                       color: listColor,
                       child: list.type.isGroupedByCategory
-                          ? ListView(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              children: [
-                                ..._buildCategoryGroups(
-                                  list,
+                          ? Builder(
+                              builder: (context) {
+                                final entries = _buildCategoryEntries(
                                   filteredPending,
-                                  listColor,
-                                  tr,
-                                  isDark,
-                                ),
-                                ?completedFooter,
-                              ],
+                                );
+                                return CustomScrollView(
+                                  slivers: [
+                                    SliverPadding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        12,
+                                        16,
+                                        0,
+                                      ),
+                                      sliver: SliverList.builder(
+                                        itemCount: entries.length,
+                                        itemBuilder: (context, index) {
+                                          final entry = entries[index];
+                                          if (entry is String) {
+                                            return Padding(
+                                              key: Key(
+                                                'category_header_$entry',
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    4,
+                                                    12,
+                                                    4,
+                                                    6,
+                                                  ),
+                                              child: Text(
+                                                tr
+                                                    .categoryName(entry)
+                                                    .toUpperCase(),
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 0.6,
+                                                  color: context.mutedTextColor,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                          return _buildItemTile(
+                                            list,
+                                            entry as TodoItem,
+                                            listColor,
+                                            today: today,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    if (completedHeader != null)
+                                      SliverPadding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                        ),
+                                        sliver: SliverToBoxAdapter(
+                                          child: completedHeader,
+                                        ),
+                                      ),
+                                    if (completedHeader != null &&
+                                        _isCompletedExpanded)
+                                      SliverPadding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          16,
+                                          0,
+                                          16,
+                                          12,
+                                        ),
+                                        sliver: SliverList.builder(
+                                          itemCount: filteredCompleted.length,
+                                          itemBuilder: (context, index) =>
+                                              _buildItemTile(
+                                                list,
+                                                filteredCompleted[index],
+                                                listColor,
+                                                today: today,
+                                              ),
+                                        ),
+                                      )
+                                    else
+                                      const SliverPadding(
+                                        padding: EdgeInsets.only(bottom: 12),
+                                      ),
+                                  ],
+                                );
+                              },
                             )
                           : ReorderableListView.builder(
                               padding: const EdgeInsets.symmetric(
@@ -875,6 +941,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                                   filteredPending[index],
                                   listColor,
                                   reorderIndex: canReorder ? index : null,
+                                  today: today,
                                 );
                               },
                               footer: completedFooter,

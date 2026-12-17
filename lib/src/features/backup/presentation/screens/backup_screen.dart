@@ -58,9 +58,9 @@ class BackupScreen extends ConsumerWidget {
               },
               child: Text(tr.restoreMerge),
             ),
-            ElevatedButton(
+            FilledButton(
               key: const Key('restore_dialog_replace_button'),
-              style: ElevatedButton.styleFrom(
+              style: FilledButton.styleFrom(
                 backgroundColor: AppColors.delete,
                 foregroundColor: AppColors.onPrimary,
               ),
@@ -93,16 +93,8 @@ class BackupScreen extends ConsumerWidget {
     final tr = ref.watch(stringsProvider);
     final backupAsync = ref.watch(backupControllerProvider);
     final notifier = ref.read(backupControllerProvider.notifier);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final cardBg = context.cardSurface;
-    final borderColor = context.borderColor;
-    final textTitleColor = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
-    final textSubColor = isDark
-        ? AppColors.textSecondaryDark
-        : AppColors.textSecondary;
+    final textTitleColor = context.primaryTextColor;
+    final textSubColor = context.secondaryTextColor;
 
     final backupState = backupAsync.value ?? const BackupState();
 
@@ -121,14 +113,14 @@ class BackupScreen extends ConsumerWidget {
       ),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
@@ -136,12 +128,12 @@ class BackupScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.12),
+                        color: context.accentColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.storage_rounded,
-                        color: AppColors.primary,
+                        color: context.accentColor,
                         size: 28,
                       ),
                     ),
@@ -174,22 +166,17 @@ class BackupScreen extends ConsumerWidget {
             _SectionHeader(title: tr.exportDataCsv),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: ListTile(
                 key: const Key('export_data_csv_tile'),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.syncDone.withValues(alpha: 0.12),
+                    color: context.syncDoneColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.table_chart_rounded,
-                    color: AppColors.syncDone,
+                    color: context.syncDoneColor,
                     size: 22,
                   ),
                 ),
@@ -225,22 +212,17 @@ class BackupScreen extends ConsumerWidget {
             _SectionHeader(title: tr.backupDataJson),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: ListTile(
                 key: const Key('backup_data_json_tile'),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
+                    color: context.accentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.save_alt_rounded,
-                    color: AppColors.primary,
+                    color: context.accentColor,
                     size: 22,
                   ),
                 ),
@@ -276,22 +258,17 @@ class BackupScreen extends ConsumerWidget {
             _SectionHeader(title: tr.restoreJson),
             const SizedBox(height: 10),
             Card(
-              color: cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: borderColor),
-              ),
               child: ListTile(
                 key: const Key('restore_json_tile'),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.accentIndigo.withValues(alpha: 0.12),
+                    color: context.indigoAccentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.folder_open_rounded,
-                    color: AppColors.accentIndigo,
+                    color: context.indigoAccentColor,
                     size: 22,
                   ),
                 ),

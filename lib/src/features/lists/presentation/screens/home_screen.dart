@@ -444,16 +444,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: double.infinity,
               child: SegmentedButton<int>(
                 key: const Key('lists_tab_segmented_button'),
+                showSelectedIcon: false,
                 segments: [
                   ButtonSegment<int>(
                     value: 0,
-                    label: Text('${tr.activeLists} (${activeLists.length})'),
+                    label: Text(
+                      '${tr.activeLists} (${activeLists.length})',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     icon: const Icon(Icons.list_alt_rounded, size: 16),
                   ),
                   ButtonSegment<int>(
                     value: 1,
                     label: Text(
                       '${tr.archivedLists} (${archivedLists.length})',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     icon: const Icon(Icons.archive_outlined, size: 16),
                   ),
@@ -503,7 +512,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 for (final type in ListType.primaryTypes) ...[
                   FilterChip(
                     key: Key('home_filter_type_${type.name}'),
-                    avatar: Icon(type.icon, size: 16, color: type.accentColor),
+                    avatar: Icon(
+                      type.icon,
+                      size: 16,
+                      color: type.accentColorFor(Theme.of(context).brightness),
+                    ),
                     label: Text(tr.listTypeName(type)),
                     selected: _selectedTypeFilter == type,
                     onSelected: (selected) {
@@ -559,15 +572,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (_selectedTab == 1 && archivedLists.isNotEmpty)
                   TextButton.icon(
                     key: const Key('delete_all_archived_lists_button'),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_sweep_outlined,
                       size: 18,
-                      color: AppColors.delete,
+                      color: context.destructiveColor,
                     ),
                     label: Text(
                       tr.deleteAllArchivedLists,
-                      style: const TextStyle(
-                        color: AppColors.delete,
+                      style: TextStyle(
+                        color: context.destructiveColor,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -587,50 +600,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [header, segmentedTabs, filterBar],
           );
 
+          final bottomInset = MediaQuery.paddingOf(context).bottom;
+
           if (isFiltering && displayedLists.isEmpty) {
-            return ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                topSection,
-                const SizedBox(height: 24),
-                EmptyStateWidget(
-                  icon: Icons.search_off_rounded,
-                  title: tr.noSearchResults,
-                  message: tr.searchListsHint,
-                ),
-              ],
+            return ContentWidth(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottomInset),
+                children: [
+                  topSection,
+                  const SizedBox(height: 24),
+                  EmptyStateWidget(
+                    icon: Icons.search_off_rounded,
+                    title: tr.noSearchResults,
+                    message: tr.searchListsHint,
+                  ),
+                ],
+              ),
             );
           }
 
           if (_selectedTab == 1 && archivedLists.isEmpty) {
-            return ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                topSection,
-                const SizedBox(height: 24),
-                EmptyStateWidget(
-                  icon: Icons.archive_outlined,
-                  title: tr.emptyArchivedTitle,
-                  message: tr.emptyArchivedMessage,
-                ),
-              ],
+            return ContentWidth(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottomInset),
+                children: [
+                  topSection,
+                  const SizedBox(height: 24),
+                  EmptyStateWidget(
+                    icon: Icons.archive_outlined,
+                    title: tr.emptyArchivedTitle,
+                    message: tr.emptyArchivedMessage,
+                  ),
+                ],
+              ),
             );
           }
 
           if (_selectedTab == 0 && activeLists.isEmpty) {
-            return ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                topSection,
-                const SizedBox(height: 24),
-                EmptyStateWidget(
-                  icon: Icons.checklist_rounded,
-                  title: tr.emptyListsTitle,
-                  message: tr.emptyListsMessage,
-                  actionLabel: tr.createFirstList,
-                  onAction: () => context.push('/lists/new'),
-                ),
-              ],
+            return ContentWidth(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottomInset),
+                children: [
+                  topSection,
+                  const SizedBox(height: 24),
+                  EmptyStateWidget(
+                    icon: Icons.checklist_rounded,
+                    title: tr.emptyListsTitle,
+                    message: tr.emptyListsMessage,
+                    actionLabel: tr.createFirstList,
+                    onAction: () => context.push('/lists/new'),
+                  ),
+                ],
+              ),
             );
           }
 
@@ -639,7 +660,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onRefresh: () async {
                 await ref.read(listsControllerProvider.notifier).manualSync();
               },
-              color: AppColors.primary,
+              color: context.accentColor,
               child: CustomScrollView(
                 slivers: [
                   SliverPadding(
@@ -647,13 +668,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     sliver: SliverToBoxAdapter(child: topSection),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 88 + bottomInset),
                     sliver: SliverGrid(
                       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                         maxCrossAxisExtent: 260,
                         mainAxisExtent:
-                            (212 * MediaQuery.textScalerOf(context).scale(1.0))
-                                .clamp(212.0, 300.0),
+                            (232 * MediaQuery.textScalerOf(context).scale(1.0))
+                                .clamp(232.0, 340.0),
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
                       ),
@@ -694,9 +715,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onRefresh: () async {
                 await ref.read(listsControllerProvider.notifier).manualSync();
               },
-              color: AppColors.primary,
+              color: context.accentColor,
               child: ReorderableListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 88 + bottomInset),
                 itemCount: displayedLists.length,
                 buildDefaultDragHandles: false,
                 proxyDecorator: (child, index, animation) {

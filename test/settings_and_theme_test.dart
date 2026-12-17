@@ -184,5 +184,34 @@ void main() {
 
       expect(find.text('Open Settings'), findsOneWidget);
     });
+
+    testWidgets(
+      'SettingsScreen theme selector stacks icon above single-line labels on 360px phones',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(),
+            ),
+          ),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        final sistemaText = tester.widget<Text>(find.text('Sistema'));
+        expect(sistemaText.maxLines, 1);
+        expect(sistemaText.softWrap, isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

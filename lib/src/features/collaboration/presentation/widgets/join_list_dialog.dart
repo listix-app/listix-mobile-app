@@ -7,6 +7,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/storage/app_database.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors_context.dart';
 import '../../../lists/presentation/controllers/lists_controller.dart';
 import '../../domain/entities/collaboration_exceptions.dart';
 import '../controllers/collaboration_controller.dart';
@@ -206,12 +207,12 @@ class _JoinListDialogState extends ConsumerState<JoinListDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.12),
+              color: context.accentColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.group_add_rounded,
-              color: AppColors.primary,
+              color: context.accentColor,
               size: 22,
             ),
           ),

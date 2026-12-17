@@ -25,6 +25,7 @@ Future<TodoItem?> showItemEditorSheet(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 640),
     backgroundColor: context.cardSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -360,7 +361,11 @@ class _ItemEditorSheetState extends State<ItemEditorSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                 child: Row(
                   children: [
-                    Icon(widget.type.icon, size: 20, color: AppColors.primary),
+                    Icon(
+                      widget.type.icon,
+                      size: 20,
+                      color: context.accentColor,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
